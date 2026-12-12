@@ -19,6 +19,8 @@ const mail = file.mail || {};
 module.exports = {
     adminOnlyServerComputer:
         String(process.env.ADMIN_ONLY_SERVER_COMPUTER || file.adminOnlyServerComputer) === "true",
+    mongoUri: process.env.MONGODB_URI || file.mongoUri || "",
+    mongoDbName: process.env.MONGODB_DB || file.mongoDbName || "",
     aiProvider: String(process.env.AI_PROVIDER || file.aiProvider || "").toLowerCase(),
     anthropicKey: process.env.ANTHROPIC_API_KEY || file.anthropicKey || "",
     claudeModel: process.env.CLAUDE_MODEL || file.claudeModel || "claude-haiku-5-5",

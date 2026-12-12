@@ -65,7 +65,24 @@ SECURITY
 - 5 wrong logins lock that account for 10 minutes.
 - Suspended accounts are blocked on every request.
 - Html pages can not read the Server, Storage or Json folders.
-- Sessions live in server memory, so restarting the server logs everyone out.
+- Sessions live in server memory. With MongoDB they are also saved in the
+  database (only a sha256 of each token), so a restart does not log people out.
+
+MONGODB (optional)
+Without mongoUri the server keeps all data in the Storage folder.
+To keep the data in MongoDB Atlas instead, fill these two lines in
+mindcare.config.json, run npm install once, and restart the server:
+    "mongoUri": "mongodb+srv://user:password@cluster0.xxxxx.mongodb.net/"
+    "mongoDbName": "the database name you chose"
+First start with an empty database:
+- if Storage/data.json exists, every account and record is copied into MongoDB
+  ("Data moved from Storage into MongoDB"). Storage is not deleted, keep it as a backup.
+- otherwise it starts from the Json folder.
+Later starts show "Data loaded from MongoDB".
+Each list (users, appts, chats, ...) is its own collection. meta holds the id
+counter and settings, sessions holds login sessions.
+In Atlas, Network Access must allow the computer (or 0.0.0.0/0 for hosting).
+Ctrl+C in the server window saves the last changes before it closes.
 
 MINDMATE AI (optional)
 Without a key MindMate answers with simple built-in replies.

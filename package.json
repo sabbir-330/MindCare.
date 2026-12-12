@@ -9,6 +9,7 @@
     "dist": "electron-builder --win nsis"
   },
   "dependencies": {
+    "mongodb": "^7.10.0",
     "nodemailer": "^10.6.6"
   },
   "devDependencies": {

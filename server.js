@@ -12,7 +12,7 @@ require("./Server/UserRoutes");
 require("./Server/CounselorRoutes");
 require("./Server/AdminRoutes");
 
-const PORT = 3001;
+const PORT = Number(process.env.PORT) || 3001;
 
 const types = {
     ".html": "text/html",
@@ -97,8 +97,20 @@ const serveFile = (req, res, url) => {
 };
 
 const start = (done) => {
-    console.log(`Data ${store.load()}`);
+    store
+        .load()
+        .then((text) => {
+            console.log(`Data ${text}`);
+            listen(done);
+        })
+        .catch((e) => {
+            console.log(`Could not open the data: ${e.message}`);
+            console.log("Check mongoUri, mongoDbName and Network Access in MongoDB Atlas, or empty mongoUri to use the Storage folder");
+            process.exit(1);
+        });
+};
 
+const listen = (done) => {
     const server = http.createServer((req, res) => {
 
         let url = "";
@@ -149,7 +161,20 @@ const start = (done) => {
     });
 };
 
+const stop = () => {
+    store
+        .finish()
+        .catch((e) => {
+            console.log(`Last save failed: ${e.message}`);
+        })
+        .then(() => {
+            process.exit(0);
+        });
+};
+
 if (require.main === module) {
+    process.on("SIGINT", stop);
+    process.on("SIGTERM", stop);
     start();
 }
 

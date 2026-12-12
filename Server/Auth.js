@@ -7,6 +7,26 @@ const MAX_ATTEMPTS = 5;
 const sessions = new Map();
 const attempts = new Map();
 
+let keeper = null;
+
+const tokenKey = (token) => crypto.createHash("sha256").update(String(token)).digest("hex");
+
+const keepSessions = (store) => {
+    keeper = store;
+};
+
+const restoreSessions = (list) => {
+    list.forEach((s) => {
+        sessions.set(s._id, { uid: s.uid, exp: s.exp });
+    });
+};
+
+const forget = (keys) => {
+    if (keeper && keys.length) {
+        keeper.removeSessions(keys).catch((e) => console.log(`Session delete failed: ${e.message}`));
+    }
+};
+
 const hashPassword = (password, salt) => {
     const useSalt = salt || crypto.randomBytes(16).toString("hex");
     const hash = crypto.scryptSync(String(password), useSalt, 64).toString("hex");
@@ -41,22 +61,29 @@ const isLocalRequest = (req) => {
 
 const createSession = (uid) => {
     const token = crypto.randomBytes(32).toString("hex");
+    const key = tokenKey(token);
+    const session = { uid, exp: Date.now() + SESSION_TIME };
 
-    sessions.set(token, { uid, exp: Date.now() + SESSION_TIME });
+    sessions.set(key, session);
+
+    if (keeper) {
+        keeper.saveSession(key, session).catch((e) => console.log(`Session save failed: ${e.message}`));
+    }
 
     return token;
 };
 
 const sessionUid = (req) => {
-    const token = readToken(req);
-    const session = sessions.get(token);
+    const key = tokenKey(readToken(req));
+    const session = sessions.get(key);
 
     if (!session) {
         return null;
     }
 
     if (session.exp < Date.now()) {
-        sessions.delete(token);
+        sessions.delete(key);
+        forget([key]);
         return null;
     }
 
@@ -64,15 +91,25 @@ const sessionUid = (req) => {
 };
 
 const endSession = (req) => {
-    sessions.delete(readToken(req));
+    const key = tokenKey(readToken(req));
+
+    sessions.delete(key);
+    forget([key]);
 };
 
 const endUserSessions = (uid) => {
-    sessions.forEach((session, token) => {
+    const keys = [];
+
+    sessions.forEach((session, key) => {
         if (session.uid === uid) {
-            sessions.delete(token);
+            keys.push(key);
         }
     });
+
+    keys.forEach((key) => {
+        sessions.delete(key);
+    });
+    forget(keys);
 };
 
 const isLocked = (key) => {
@@ -115,5 +152,7 @@ module.exports = {
     endUserSessions,
     isLocked,
     failedAttempt,
-    clearAttempts
+    clearAttempts,
+    keepSessions,
+    restoreSessions
 };
