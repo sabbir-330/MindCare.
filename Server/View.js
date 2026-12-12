@@ -6,6 +6,7 @@ const privateUser = (u) => {
     delete copy.salt;
     delete copy.hash;
     delete copy.password;
+    delete copy.verify;
 
     return copy;
 };
@@ -98,7 +99,9 @@ const counselorView = (db, user, out) => {
 };
 
 const adminView = (db, out) => {
-    out.users = db.users.map((u) => (u.role === "student" ? studentCard(u) : privateUser(u)));
+    out.users = db.users
+        .filter((u) => u.status !== "unverified")
+        .map((u) => (u.role === "student" ? studentCard(u) : privateUser(u)));
     out.appts = db.appts.map((a) => ({
         id: a.id,
         sid: a.sid,

@@ -153,7 +153,7 @@ const listen = (done) => {
     server.listen(PORT, () => {
         console.log(`Server running at http://localhost:${PORT}`);
         console.log(`MindMate AI: ${mindmate.provider()}`);
-        console.log(`Password email: ${mail.status()}`);
+        console.log(`Email codes: ${mail.status()}`);
 
         if (done) {
             done();

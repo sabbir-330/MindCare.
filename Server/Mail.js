@@ -18,7 +18,7 @@ const status = () => {
     return config.mail.host ? `on (${config.mail.host})` : "off (no mail settings)";
 };
 
-const sendCode = (to, code) => {
+const sendCode = (to, code, purpose) => {
     const options = {
         host: config.mail.host,
         port: config.mail.port,
@@ -34,8 +34,11 @@ const sendCode = (to, code) => {
     return transport.sendMail({
         from: config.mail.from || config.mail.user || "MindCare <no-reply@mindcare.local>",
         to,
-        subject: "Your MindCare password reset code",
-        text: `Your MindCare code is ${code}. It works for 10 minutes.\n\nIf you did not ask for this, you can ignore this email.`
+        subject: purpose === "verify" ? "Your MindCare email code" : "Your MindCare password reset code",
+        text:
+            purpose === "verify"
+                ? `Welcome to MindCare. Your email code is ${code}. It works for 2 minutes.\n\nIf you did not create a MindCare account, you can ignore this email.`
+                : `Your MindCare code is ${code}. It works for 2 minutes.\n\nIf you did not ask for this, you can ignore this email.`
     });
 };
 

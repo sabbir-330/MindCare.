@@ -111,6 +111,8 @@ function api(method, url, body) {
                         err.status = res.status;
                         err.suspended = !!data.suspended;
                         err.needLogin = !!data.login;
+                        err.verify = !!data.verify;
+                        err.email = data.email || '';
                         throw err;
                     }
 

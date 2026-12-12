@@ -93,18 +93,30 @@ The server window then shows "MindMate AI: claude" or "MindMate AI: gemini".
 Crisis words are checked on the server before anything is sent to the AI.
 The AI never receives the username or email.
 
-PASSWORD RESET EMAIL
-Forgot password sends a 6-digit code by email. Fill "mail" in mindcare.config.json.
+EMAIL CODES (sign up and password reset)
+When "mail" is filled in mindcare.config.json, the server sends a 6-digit code:
+- Sign up: the account stays "unverified" until the code from the email is entered.
+  A counselor is sent to the admin for approval only after the email is verified.
+  Logging in to an unverified account opens the code page again.
+- Forgot password: the code lets the user set a new password.
+Codes work for 2 minutes, 5 wrong tries end a code, and a new code can be asked
+once a minute. Only a sha256 of a sign-up code is saved. Unverified accounts are
+hidden from the admin. If someone starts a sign-up with another person's email,
+the owner can sign up at once with the same email: the newer sign-up replaces the
+unfinished one and gets a new code, so only the email owner can finish it.
 For Gmail: turn on 2-Step Verification, create an App password, then use
     "host": "smtp.gmail.com", "port": 465, "secure": true,
     "user": "your@gmail.com", "pass": "the 16-letter app password", "from": "MindCare <your@gmail.com>"
-Run npm install once (it installs nodemailer). Until this is set, Forgot password
-shows "Email is not set up on this server yet".
+Run npm install once (it installs nodemailer). The server window then shows
+"Email codes: on (smtp.gmail.com)". Until this is set, sign up works without a
+code and Forgot password shows "Email is not set up on this server yet".
 
 API ROUTES
 Everyone
     GET    /api/data                      data for the current role
     POST   /api/register
+    POST   /api/verify-email
+    POST   /api/resend-code
     POST   /api/login
     POST   /api/forgot
     POST   /api/reset-password

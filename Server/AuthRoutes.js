@@ -8,9 +8,34 @@ const mail = require("./Mail");
 const config = require("./Config");
 
 const resetCodes = new Map();
+const CODE_TIME = 2 * 60 * 1000;
+const RESEND_WAIT = 60 * 1000;
+
+const hashCode = (code) => crypto.createHash("sha256").update(String(code)).digest("hex");
+
+const sendVerify = (user) => {
+    const code = String(crypto.randomInt(100000, 1000000));
+
+    return mail.sendCode(user.email, code, "verify").then(() => {
+        user.verify = { hash: hashCode(code), exp: Date.now() + CODE_TIME, tries: 0, sent: Date.now() };
+    });
+};
+
+const freeOldSignups = (db) => {
+    db.users = db.users.filter(
+        (u) => !(u.status === "unverified" && (!u.verify || u.verify.exp < Date.now()))
+    );
+};
+
+const waitingUser = (email) =>
+    store.data().users.find((u) => u.status === "unverified" && u.email && u.email.toLowerCase() === email);
 
 const loginCheck = (user) => {
     rules.liftExpired(user);
+
+    if (user.status === "unverified") {
+        check.fail(403, "Please check your email and enter the code first.", { verify: true, email: user.email });
+    }
 
     if (user.status === "pending") {
         check.fail(403, "Your counselor account is waiting for admin approval.");
@@ -66,11 +91,18 @@ api.add("POST", "/api/register", "guest", ({ body }) => {
     const email = check.email(body.email);
     const password = check.password(body.password);
 
-    if (db.users.some((u) => u.username === username)) {
+    if (mail.ready()) {
+        freeOldSignups(db);
+    }
+
+    const sameEmail = db.users.find((u) => u.email && u.email.toLowerCase() === email);
+    const oldSignup = sameEmail && sameEmail.status === "unverified" ? sameEmail : null;
+
+    if (db.users.some((u) => u.username === username && u !== oldSignup)) {
         check.fail(409, "That username is taken. Try another one.");
     }
 
-    if (db.users.some((u) => u.email && u.email.toLowerCase() === email)) {
+    if (sameEmail && !oldSignup) {
         check.fail(409, "That email is already used.");
     }
 
@@ -82,25 +114,93 @@ api.add("POST", "/api/register", "guest", ({ body }) => {
         salt: pw.salt,
         hash: pw.hash,
         role,
-        status: "active"
+        status: role === "counselor" ? "pending" : "active"
     };
 
     if (role === "counselor") {
-        user.status = "pending";
         user.name = check.text(body.name, "Full name", 2, 60);
         user.spec = check.text(body.spec, "Specialization", 2, 60);
         user.qual = check.optionalText(body.qual, "Qualification", 120);
         user.exp = body.exp === undefined || body.exp === "" ? 0 : check.int(body.exp, "Experience", 0, 60);
         user.bio = "New counselor.";
-        db.users.push(user);
+    }
+
+    if (mail.ready()) {
+        user.nextStatus = user.status;
+        user.status = "unverified";
+
+        return sendVerify(user)
+            .then(() => {
+                db.users = db.users.filter((u) => u !== oldSignup);
+                db.users.push(user);
+
+                return { asUser: null, verify: true, email };
+            })
+            .catch((err) => {
+                console.log(`Email error: ${err.message}`);
+                check.fail(502, "Could not send the email. Check the address and try again.");
+            });
+    }
+
+    db.users = db.users.filter((u) => u !== oldSignup);
+    db.users.push(user);
+
+    return finishSignup(user);
+});
+
+const finishSignup = (user) => {
+    if (user.role === "counselor") {
         store.notifyRole("admin", `New counselor application: ${user.name}`);
 
         return { asUser: null, message: "Application sent. You can log in after the admin approves it." };
     }
 
-    db.users.push(user);
-
     return { token: auth.createSession(user.id), asUser: user };
+};
+
+api.add("POST", "/api/verify-email", "guest", ({ body }) => {
+    const email = check.email(body.email);
+    const code = String(body.code || "").trim();
+    const user = waitingUser(email);
+
+    if (!user || !user.verify) {
+        check.fail(404, "No account is waiting for that email. Please sign up again.");
+    }
+
+    if (user.verify.exp < Date.now() || user.verify.tries >= 5) {
+        check.fail(400, "That code has expired. Tap Resend code to get a new one.");
+    }
+
+    if (hashCode(code) !== user.verify.hash) {
+        user.verify.tries += 1;
+        check.fail(400, "That code is not correct.");
+    }
+
+    user.status = user.nextStatus || "active";
+    delete user.nextStatus;
+    delete user.verify;
+
+    return finishSignup(user);
+});
+
+api.add("POST", "/api/resend-code", "guest", ({ body }) => {
+    const email = check.email(body.email);
+    const user = waitingUser(email);
+
+    if (!user || !user.verify) {
+        check.fail(404, "No account is waiting for that email. Please sign up again.");
+    }
+
+    if (Date.now() - user.verify.sent < RESEND_WAIT) {
+        check.fail(429, "Please wait one minute before asking for a new code.");
+    }
+
+    return sendVerify(user)
+        .then(() => ({}))
+        .catch((err) => {
+            console.log(`Email error: ${err.message}`);
+            check.fail(502, "Could not send the email. Please try again later.");
+        });
 });
 
 api.add("POST", "/api/logout", "any", ({ req }) => {
@@ -127,7 +227,7 @@ api.add("POST", "/api/forgot", "guest", ({ body }) => {
     return mail
         .sendCode(email, code)
         .then(() => {
-            resetCodes.set(email, { uid: user.id, code, exp: Date.now() + 10 * 60 * 1000, tries: 0 });
+            resetCodes.set(email, { uid: user.id, code, exp: Date.now() + CODE_TIME, tries: 0 });
 
             return {};
         })

@@ -1,4 +1,8 @@
 views.register = function () {
+    if (state.p.vstep === 2) {
+        return verifyCard();
+    }
+
     const c = state.p.role === 'counselor';
 
     return `<div style="max-width:${c ? '720' : '480'}px;margin:0 auto" class="card regc">
@@ -44,6 +48,57 @@ views.register = function () {
         </div>`;
 };
 
+function verifyCard() {
+    const m = String(state.p.vemail || '').replace(/^(.{2}).*(@.*)$/, '$1***$2');
+
+    return `<div style="max-width:480px;margin:0 auto" class="card regc">
+            <div class="rhead">
+                <button type="button" class="backl" data-act="nav" data-v="register">&larr; Back</button>
+                <h2>Check your email</h2>
+                <span></span>
+            </div>
+            <p class="muted">We sent a 6-digit code to ${escapeHtml(m)}. Enter it to finish your account.</p>
+            <form data-form="verify">
+                ${field('6-digit code', 'code', 'text', 'inputmode="numeric" maxlength="6" placeholder="6-digit code" autocomplete="one-time-code" required')}
+                ${errorText()}<button class="btn" type="submit" style="margin-top:16px;width:100%">Verify email</button>
+            </form>
+            <p class="small" style="text-align:center;margin-top:12px">Did not get it? Check spam, or
+                <button class="lnk" style="padding:0;text-decoration:underline" data-act="resend">resend code</button>
+            </p>
+        </div>`;
+}
+
+forms.verify = function (d) {
+    const code = String(d.code || '').trim();
+
+    if (!/^\d{6}$/.test(code)) {
+        state.err = 'Enter the 6-digit code from the email.';
+
+        return render();
+    }
+
+    apiForm('POST', '/api/verify-email', { email: state.p.vemail, code }, (res) => {
+        if (res.message) {
+            state.view = 'login';
+            state.p = { lr: 'counselor' };
+            state.msg = `Email verified. ${res.message}`;
+            render();
+
+            return;
+        }
+
+        afterLogin();
+    });
+};
+
+actions.resend = function () {
+    apiAction('POST', '/api/resend-code', { email: state.p.vemail }, () => {
+        state.err = '';
+        toast('A new code was sent');
+        render();
+    });
+};
+
 actions.role = function (id, v) {
     state.p = { role: v };
     state.err = '';
@@ -85,6 +140,13 @@ forms.register = function (d) {
     }
 
     apiForm('POST', '/api/register', body, (res) => {
+        if (res.verify) {
+            state.p = { role: d.role, vstep: 2, vemail: res.email };
+            render();
+
+            return;
+        }
+
         if (d.role === 'counselor') {
             state.view = 'login';
             state.p = { lr: 'counselor' };

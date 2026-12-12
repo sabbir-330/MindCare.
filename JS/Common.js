@@ -930,6 +930,15 @@ function afterLogin() {
 }
 
 function failed(e, inline) {
+    if (e.verify) {
+        state.view = 'register';
+        state.p = { role: 'student', vstep: 2, vemail: e.email };
+        state.err = e.message;
+        render();
+
+        return;
+    }
+
     if (e.suspended || e.needLogin) {
         setToken('');
         state.uid = null;
