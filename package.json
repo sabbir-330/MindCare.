@@ -1,0 +1,31 @@
+{
+  "name": "mindcare",
+  "version": "1.0.0",
+  "description": "MindCare Mental Wellness Platform",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "server": "node server.js",
+    "dist": "electron-builder --win nsis"
+  },
+  "dependencies": {
+    "nodemailer": "^10.6.6"
+  },
+  "devDependencies": {
+    "electron": "^43.9.1",
+    "electron-builder": "^26.15.3"
+  },
+  "build": {
+    "appId": "com.diu.phantom.mindcare",
+    "productName": "MindCare",
+    "files": [
+      "**/*",
+      "!Storage/**",
+      "!dist/**",
+      "!mindcare.config.json"
+    ],
+    "win": {
+      "target": "nsis"
+    }
+  }
+}

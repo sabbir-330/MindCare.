@@ -1,0 +1,89 @@
+.emg {
+    margin-top: 46px;
+}
+
+.fnote {
+    max-width: 900px;
+    margin: 18px auto 0;
+    text-align: center;
+    font-size: 14px;
+    color: #102850;
+}
+
+.hero2l {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px;
+    align-items: center;
+    margin: 8px 0 28px;
+    background: linear-gradient(135deg, #e3eefc, #f2f7fe 60%);
+    border-radius: 28px;
+    border: 1px solid #d9e6f7;
+}
+
+.hero2l .hl {
+    flex: 1 1 380px;
+    min-width: 0;
+}
+
+.hero2l h1 {
+    font-size: 46px;
+    line-height: 1.1;
+    margin: 14px 0 12px;
+    color: #102850;
+}
+
+.hero2l h1 em {
+    font-style: normal;
+    color: #285aba;
+}
+
+.hsub {
+    font-size: 18px;
+    max-width: 480px;
+    margin: 0 0 22px;
+}
+
+.hero2l {
+    justify-content: center;
+    text-align: center;
+    padding: 24px 28px;
+}
+
+.hero2l .hl {
+    flex: 0 1 700px;
+}
+
+.hero2l .hsub {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.hero2l .row {
+    justify-content: center;
+}
+
+@media (max-width: 900px) {
+    .emg {
+        margin-top: 14px;
+    }
+
+    .fnote {
+        margin-top: 10px;
+        font-size: 12.5px;
+    }
+
+    .hero2l {
+        padding: 22px 18px;
+        gap: 22px;
+        margin-top: 0;
+    }
+
+    .hero2l h1 {
+        font-size: 32px;
+    }
+
+    .hsub {
+        font-size: 16px;
+    }
+}

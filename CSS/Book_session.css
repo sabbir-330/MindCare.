@@ -1,0 +1,12 @@
+.steps {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin: 0 0 18px;
+}
+
+.step.done {
+    background: #e3eefc;
+    color: #1b3d7a;
+}

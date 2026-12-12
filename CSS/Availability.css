@@ -1,0 +1,3 @@
+input[type="date"].in::-webkit-datetime-edit {
+    padding: 0;
+}

@@ -1,0 +1,10 @@
+[
+    {
+        "id": 1,
+        "username": "admin",
+        "email": "admin@mindcare.local",
+        "password": "admin123",
+        "role": "admin",
+        "status": "active"
+    }
+]

@@ -1,0 +1,26 @@
+.lhead {
+    text-align: center;
+    margin-bottom: 14px;
+}
+
+.lhead .lt {
+    display: inline-flex;
+    margin-bottom: 8px;
+}
+
+.lhead h2 {
+    margin: 0 0 4px;
+}
+
+.lfoot {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 12px;
+}
+
+.lfoot .lnk {
+    text-decoration: underline;
+    padding: 0;
+    font-weight: 600;
+    color: #285aba;
+}

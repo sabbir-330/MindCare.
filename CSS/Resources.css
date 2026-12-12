@@ -1,0 +1,126 @@
+.gmem {
+    display: grid;
+    grid-template-columns: repeat(4, 72px);
+    gap: 10px;
+    justify-content: start;
+}
+
+.bring {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    margin: 16px auto;
+    background: #e3eefc;
+    border: 3px solid #c2dafa;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    color: #1b3d7a;
+    transition: transform 4s;
+}
+
+.tl {
+    margin: 8px 0 0;
+    padding-left: 20px;
+    color: #1e3358;
+    line-height: 1.7;
+}
+
+.cq {
+    padding: 14px 0;
+    border-bottom: 1px solid #e8f0fb;
+}
+
+.cq .row {
+    margin-top: 8px;
+}
+
+.rchips {
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.rsc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+.rsc-card {
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid #e2ecf8;
+    border-radius: 20px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 12px 30px -20px rgba(40, 90, 186, 0.45);
+    transition:
+        transform 0.25s,
+        box-shadow 0.25s,
+        border-color 0.25s;
+}
+
+.rsc-card:hover {
+    transform: translateY(-4px);
+    border-color: #a9c8ee;
+    box-shadow: 0 22px 40px -18px rgba(40, 90, 186, 0.45);
+}
+
+.rsc-band {
+    height: 96px;
+    display: grid;
+    place-items: center;
+}
+
+.rsc-body {
+    padding: 14px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+}
+
+.rsc-body .chip {
+    align-self: flex-start;
+}
+
+.rsc-body h3 {
+    margin: 2px 0 0;
+    font-size: 16px;
+    color: #102850;
+    line-height: 1.3;
+}
+
+.rsc-body p {
+    margin: 0;
+    font-size: 13px;
+    flex: 1;
+}
+
+@media (max-width: 900px) {
+    .rsc-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .rsc-band {
+        height: 70px;
+    }
+
+    .rsc-body {
+        padding: 10px 12px 12px;
+    }
+
+    .rsc-body h3 {
+        font-size: 14px;
+    }
+
+    .rsc-body p {
+        display: none;
+    }
+
+    .gmem,
+    .gnum {
+        max-width: 100%;
+    }
+}

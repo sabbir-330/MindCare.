@@ -1,0 +1,32 @@
+[
+    {
+        "id": 600,
+        "title": "Beating exam anxiety",
+        "cat": "Stress",
+        "body": "Break your syllabus into small daily blocks. Sleep before the exam matters more than one extra hour of revision. If your mind races, write the worry down, then write one small action you can take."
+    },
+    {
+        "id": 601,
+        "title": "Better sleep in 3 steps",
+        "cat": "Sleep",
+        "body": "Keep a fixed wake-up time. Put your phone away 30 minutes before bed. If you cannot sleep after 20 minutes, get up, do something calm, and return when sleepy."
+    },
+    {
+        "id": 602,
+        "title": "2-minute breathing exercise",
+        "cat": "Calm",
+        "body": "Breathe in through your nose for 4 counts, hold for 2, breathe out slowly for 6. Repeat for two minutes. Let your shoulders drop on each exhale."
+    },
+    {
+        "id": 603,
+        "title": "Talking to someone you trust",
+        "cat": "Support",
+        "body": "Pick one person you feel safe with. You do not need perfect words. Start with: I have been struggling lately and I would like to talk."
+    },
+    {
+        "id": 604,
+        "title": "Managing study stress",
+        "cat": "Stress",
+        "body": "Use short focus sessions with breaks. Move your body once a day. Compare yourself to your own last week, not to classmates."
+    }
+]

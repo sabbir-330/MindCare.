@@ -1,0 +1,14 @@
+.apr:hover {
+    background: #f2f7fe;
+    transform: translateX(2px);
+}
+
+.apr + .apr {
+    border-top: 1px solid #eef3fa;
+}
+
+@media (max-width: 900px) {
+    .apr {
+        flex-wrap: wrap;
+    }
+}

@@ -1,0 +1,38 @@
+.tf-top {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.tf-ri .g b {
+    display: block;
+    word-break: break-all;
+}
+
+@media (max-width: 760px) {
+    .tf-top {
+        grid-template-columns: 1fr;
+    }
+
+    .tf-ri {
+        flex-wrap: wrap;
+    }
+}
+
+.nt summary {
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #285aba;
+    margin-top: 10px;
+}
+
+.tf-top {
+    grid-template-columns: 1fr;
+}
+
+.tf-ri .av2 {
+    background: #e3eefc;
+    color: #285aba;
+}

@@ -1,0 +1,229 @@
+.mrow {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+}
+
+.mrow {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+}
+
+.mch-sum {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 4px 0 18px;
+}
+
+.mch-sum div {
+    background: #f2f7fe;
+    border: 1px solid #e2ecf8;
+    border-radius: 14px;
+    padding: 10px 12px;
+}
+
+.mch-sum span {
+    display: block;
+    font-size: 11.5px;
+    color: #55657d;
+    font-weight: 600;
+}
+
+.mch-sum b {
+    display: block;
+    color: #102850;
+    font-size: 15px;
+    margin-top: 2px;
+}
+
+.mch {
+    display: flex;
+    gap: 10px;
+}
+
+.mch-y {
+    position: relative;
+    width: 20px;
+    height: 260px;
+    flex: none;
+}
+
+.mch-y span {
+    position: absolute;
+    left: 0;
+    display: flex;
+}
+
+.mch-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.mch-plot {
+    height: 260px;
+    position: relative;
+    display: flex;
+    gap: 6px;
+    align-items: flex-end;
+    border-bottom: 2px solid #dce7f6;
+    background: repeating-linear-gradient(
+        to top,
+        transparent 0 51px,
+        #eef3fa 51px 52px
+    );
+}
+
+.mch-c {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.mch-bar {
+    width: 72%;
+    max-width: 32px;
+    border-radius: 10px 10px 4px 4px;
+    display: flex;
+    justify-content: center;
+    padding-top: 6px;
+    transition: transform 0.2s;
+    transform-origin: bottom;
+}
+
+.mch-c:hover .mch-bar {
+    transform: scaleY(1.04);
+}
+
+.mch-bar span {
+    display: flex;
+}
+
+.mch-empty {
+    width: 72%;
+    max-width: 32px;
+    height: 10px;
+    border-radius: 6px;
+    border: 1.5px dashed #c9daf3;
+    margin-bottom: 4px;
+}
+
+.mch-avg {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 2px dashed #5898d8;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.mch-avg em {
+    position: absolute;
+    left: 0;
+    top: -20px;
+    font-style: normal;
+    font-size: 11px;
+    font-weight: 700;
+    color: #285aba;
+    background: #fff;
+    padding: 1px 6px;
+    border-radius: 6px;
+    border: 1px solid #c9daf3;
+}
+
+.mch-x {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.mch-l {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+}
+
+.mch-l b {
+    display: block;
+    font-size: 11px;
+    color: #55657d;
+}
+
+.mch-l small {
+    font-size: 10.5px;
+    color: #8a9bb5;
+}
+
+.mch-l.today b,
+.mch-l.today small {
+    color: #285aba;
+    font-weight: 800;
+}
+
+.mlog .dvm {
+    gap: 12px;
+}
+
+.mlog .dvm strong {
+    display: block;
+    color: #102850;
+}
+
+.mlog .small {
+    display: block;
+}
+
+@media (max-width: 900px) {
+    .mrow {
+        grid-template-columns: 1fr;
+    }
+
+    .mch-sum {
+        gap: 6px;
+    }
+
+    .mch-sum div {
+        padding: 8px;
+    }
+
+    .mch-sum b {
+        font-size: 13px;
+    }
+
+    .mch-plot,
+    .mch-x {
+        gap: 2px;
+    }
+
+    .mch-plot,
+    .mch-y {
+        height: 180px;
+    }
+
+    .mch-plot {
+        background: repeating-linear-gradient(
+            to top,
+            transparent 0 35px,
+            #eef3fa 35px 36px
+        );
+    }
+
+    .mch-bar span {
+        display: none;
+    }
+
+    .mch-bar,
+    .mch-empty {
+        width: 80%;
+    }
+
+    .mch-l small {
+        font-size: 9.5px;
+    }
+}
