@@ -73,8 +73,8 @@ const time = (value) => {
 const username = (value) => {
     const clean = typeof value === "string" ? value.trim().toLowerCase() : "";
 
-    if (!/^[a-z0-9_]{3,20}$/.test(clean)) {
-        fail(400, "Username must be 3 to 20 letters, numbers or underscore.");
+    if (!/^[a-z0-9_]{4,15}$/.test(clean)) {
+        fail(400, "Username must be 4 to 15 letters, numbers or underscore.");
     }
 
     return clean;

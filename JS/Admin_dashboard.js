@@ -30,7 +30,7 @@ views.adash = function () {
         `<h1>Admin dashboard</h1>
             <div class="kpis">
                 ${kpi('Active users', st, 'Anonymous accounts', 'users', true)}
-                ${kpi('Active counselors', co, 'Verified', 'users')}
+                ${kpi('Active counselors', co, 'Verified', 'approvals')}
                 ${kpi('Pending approvals', pe, pe ? 'Needs review' : 'All clear', 'approvals')}
                 ${kpi('Open crisis alerts', al, al ? 'Needs attention' : 'All clear', 'crisis')}
             </div>` +

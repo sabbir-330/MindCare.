@@ -683,8 +683,8 @@ function shell(c) {
                     </form>
                     <span class="sp"></span>
                     <button class="ibtn" data-act="dark" aria-label="Toggle dark mode" title="Light or dark mode">
-                        ${icon('moon', '#1B3D7A')}
-                    </button>
+                       ${icon('moon', '#1B3D7A')}
+                     </button>
                     <button class="ibtn" data-act="nav" data-v="${chatv}" aria-label="Messages">
                         ${icon('chat', '#1B3D7A')}
                         ${unreadChat ? `<span class="bd">${unreadChat}</span>` : ''}

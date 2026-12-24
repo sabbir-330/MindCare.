@@ -36,7 +36,7 @@ views.register = function () {
                     <div>${field('Email', 'email', 'email', 'placeholder="you@gmail.com" autocomplete="email" required')}</div>
                     <div>
                         <label class="l" for="f_username">Username</label>
-                        <input class="in" id="f_username" name="username" autocomplete="off" placeholder="3 to 20 letters, numbers or _" required>
+                        <input class="in" id="f_username" name="username" autocomplete="off" placeholder="4 to 15 letters, numbers or _" required>
                     </div>
                     <div>${field('Password', 'password', 'password', 'minlength="6" placeholder="At least 6 characters" autocomplete="new-password" required')}</div>
                 </div>${errorText()}
@@ -110,8 +110,8 @@ forms.register = function (d) {
 
     state.p = { role: d.role };
 
-    if (!/^[a-z0-9_]{3,20}$/.test(un)) {
-        state.err = 'Username must be 3 to 20 letters, numbers or underscore.';
+    if (!/^[a-z0-9_]{4,15}$/.test(un)) {
+        state.err = 'Username must be 4 to 15 letters, numbers or underscore.';
 
         return render();
     }

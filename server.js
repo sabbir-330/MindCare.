@@ -4,6 +4,7 @@ const path = require("path");
 const zlib = require("zlib");
 const store = require("./Server/Store");
 const api = require("./Server/Api");
+const portfolioChat = require("./Server/portfolioChat");
 const mindmate = require("./Server/MindMate");
 const mail = require("./Server/Mail");
 
@@ -120,6 +121,11 @@ const listen = (done) => {
         } catch (e) {
             res.writeHead(400, { "Content-Type": "text/html" });
             res.end("<h1>400 - Bad Request</h1>");
+            return;
+        }
+
+                if (url === "/api/portfolio-chat") {
+            portfolioChat.handle(req, res);
             return;
         }
 
