@@ -995,8 +995,7 @@ const BUSY_CARD_FORMS = {
     forgot2: ['Updating your password', 'Password updated', 'Please log in']
 };
 
-// Only these show the green tick, and the next screen opens right after it
-const TICK_FORMS = ['login', 'adminlogin', 'register', 'verify'];
+// How long the green tick or red cross stays on the login / sign up card
 const TICK_TIME = 900;
 
 const BUSY_SKIP = /\/api\/(chats|replies|notifications\/read|bookmarks|resend-code)/;
@@ -1022,10 +1021,13 @@ const BUSY_TEXT = [
 const TICK_SVG =
     '<svg class="mc-check" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
 
+const CROSS_SVG =
+    '<svg class="mc-cross" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+
 let busyCard = null;
 
 function orbHtml(title, sub) {
-    return `<div class="mc-orb"><div class="mc-ring"></div>${TICK_SVG}</div>${title ? `<p class="mc-t">${escapeHtml(title)}</p>` : ''}${sub ? `<p class="mc-s">${escapeHtml(sub)}</p>` : ''}`;
+    return `<div class="mc-orb"><div class="mc-ring"></div>${TICK_SVG}${CROSS_SVG}</div>${title ? `<p class="mc-t">${escapeHtml(title)}</p>` : ''}${sub ? `<p class="mc-s">${escapeHtml(sub)}</p>` : ''}`;
 }
 
 function startCardBusy(form, words) {
@@ -1109,8 +1111,19 @@ function busyDone(job, ok, res) {
             return 0;
         }
 
-        // Sign up that still needs the email code is not finished yet: no tick there
-        const tick = ok && TICK_FORMS.indexOf(b.form) > -1 && !(res && res.verify);
+        if (!ok) {
+            // Red cross for a moment, then the form comes back with the error
+            const st0 = b.card.querySelector('.mc-stage');
+
+            if (st0 && document.body.contains(b.card)) {
+                st0.innerHTML = orbHtml('Not quite', res && res.message ? res.message : 'Please try again');
+                b.card.classList.add('mc-bad');
+
+                return TICK_TIME;
+            }
+        }
+
+        const tick = ok;
 
         if (!tick) {
             b.card.classList.remove('mc-busy');
@@ -1129,14 +1142,16 @@ function busyDone(job, ok, res) {
         const rect = b.card.getBoundingClientRect();
         const st = b.card.querySelector('.mc-stage');
 
+        const words = res && res.verify ? ['', 'Code sent', 'Check your email for the 6-digit code'] : b.words;
+
         if (st) {
-            st.innerHTML = orbHtml(b.words[1], b.words[2]);
+            st.innerHTML = orbHtml(words[1], words[2]);
         }
 
         b.card.classList.add('mc-ok');
         setTimeout(() => {
             if (!document.body.contains(b.card)) {
-                floatTick(rect, b.words[1], b.words[2], false);
+                floatTick(rect, words[1], words[2], false);
             }
         }, 0);
 
@@ -1147,6 +1162,10 @@ function busyDone(job, ok, res) {
 
     if (job.veil) {
         job.veil.remove();
+    }
+
+    if (ok) {
+        floatTick(null, '', '', true);
     }
 
     return 0;
@@ -1195,8 +1214,15 @@ function apiForm(method, url, body, done) {
             }
         })
         .catch((e) => {
-            busyDone(job, false);
-            failed(e, true);
+            const wait = busyDone(job, false, e);
+
+            if (wait) {
+                setTimeout(() => {
+                    failed(e, true);
+                }, wait);
+            } else {
+                failed(e, true);
+            }
         });
 }
 

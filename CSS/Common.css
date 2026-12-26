@@ -5433,3 +5433,50 @@ html.dark .mc-float:not(.sm) {
     backdrop-filter: none;
     animation-delay: 0.12s;
 }
+
+/* Red cross when login or sign up fails */
+.mc-cross {
+    display: none;
+}
+
+.mc-bad .mc-orb {
+    background: radial-gradient(circle at 30% 25%, #ff9a9a, #e5484d 55%, #c4343a);
+    border-color: rgba(255, 255, 255, 0.7);
+    box-shadow:
+        0 0 0 6px rgba(229, 72, 77, 0.15),
+        0 22px 44px -16px rgba(196, 52, 58, 0.55),
+        inset 0 2px 0 rgba(255, 255, 255, 0.5);
+    animation: mcShake 0.4s ease both;
+}
+
+.mc-bad .mc-ring,
+.mc-bad .mc-check {
+    display: none;
+}
+
+.mc-bad .mc-cross {
+    display: block;
+}
+
+html.dark .mc-bad .mc-orb {
+    background: radial-gradient(circle at 30% 25%, #ff9a9a, #e5484d 55%, #c4343a);
+    border-color: rgba(255, 255, 255, 0.35);
+}
+
+@keyframes mcShake {
+    20% {
+        transform: translateX(-6px);
+    }
+
+    40% {
+        transform: translateX(6px);
+    }
+
+    60% {
+        transform: translateX(-4px);
+    }
+
+    80% {
+        transform: translateX(3px);
+    }
+}
