@@ -1037,14 +1037,20 @@ function startCardBusy(form, words) {
         return;
     }
 
+    // The circle sits in the exact middle of the screen; the card hides behind it
     const stage = document.createElement('div');
 
     stage.className = 'mc-stage';
     stage.setAttribute('role', 'status');
-    stage.innerHTML = orbHtml(words[0], 'Just a moment...');
-    card.appendChild(stage);
+    stage.innerHTML = `<div class="mc-box">${orbHtml(words[0], 'Just a moment...')}</div>`;
+    document.body.appendChild(stage);
     card.classList.add('mc-busy');
-    busyCard = { card, words, form: form.dataset.form };
+    busyCard = { card, stage, words, form: form.dataset.form };
+}
+
+function endCardBusy(b) {
+    b.stage.remove();
+    b.card.classList.remove('mc-busy');
 }
 
 function floatTick(rect, title, sub, small) {
@@ -1107,53 +1113,35 @@ function busyDone(job, ok, res) {
 
         busyCard = null;
 
-        if (!b || !b.card) {
+        if (!b || !b.stage) {
             return 0;
         }
+
+        const box = b.stage.querySelector('.mc-box');
 
         if (!ok) {
             // Red cross for a moment, then the form comes back with the error
-            const st0 = b.card.querySelector('.mc-stage');
+            box.innerHTML = orbHtml('Not quite', res && res.message ? res.message : 'Please try again');
+            box.classList.add('mc-bad');
+            setTimeout(() => {
+                endCardBusy(b);
+            }, TICK_TIME);
 
-            if (st0 && document.body.contains(b.card)) {
-                st0.innerHTML = orbHtml('Not quite', res && res.message ? res.message : 'Please try again');
-                b.card.classList.add('mc-bad');
-
-                return TICK_TIME;
-            }
+            return TICK_TIME;
         }
-
-        const tick = ok;
-
-        if (!tick) {
-            b.card.classList.remove('mc-busy');
-
-            const st = b.card.querySelector('.mc-stage');
-
-            if (st) {
-                st.remove();
-            }
-
-            return 0;
-        }
-
-        // Turn the circle green right where it is. If the next step replaces the card
-        // straight away, the tick floats on top for a moment instead. Nothing waits for it.
-        const rect = b.card.getBoundingClientRect();
-        const st = b.card.querySelector('.mc-stage');
 
         const words = res && res.verify ? ['', 'Code sent', 'Check your email for the 6-digit code'] : b.words;
 
-        if (st) {
-            st.innerHTML = orbHtml(words[1], words[2]);
-        }
+        box.innerHTML = orbHtml(words[1], words[2]);
+        box.classList.add('mc-ok');
 
-        b.card.classList.add('mc-ok');
+        // If the next screen is on this same page, take the tick away once it opens.
+        // If a new page is opening, the tick stays until that page shows.
         setTimeout(() => {
-            if (!document.body.contains(b.card)) {
-                floatTick(rect, words[1], words[2], false);
+            if (!LEAVING) {
+                endCardBusy(b);
             }
-        }, 0);
+        }, TICK_TIME + 20);
 
         return TICK_TIME;
     }
