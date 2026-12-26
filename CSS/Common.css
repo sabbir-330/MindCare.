@@ -5597,3 +5597,11 @@ html.dark .pan .small {
 html.dark .pan .li {
     border-bottom-color: rgba(255, 255, 255, 0.08) !important;
 }
+
+/* Night mode: selected topic chip on the home page turns blue, same as day mode */
+html.dark .topic.on,
+html.dark .topic.on:hover {
+    background: #285aba !important;
+    border-color: #285aba !important;
+    color: #ffffff !important;
+}
