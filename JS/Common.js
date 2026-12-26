@@ -1290,6 +1290,33 @@ document.addEventListener('click', (e) => {
     }
 });
 
+// Close the account menu or the notifications panel when tapping anywhere outside them
+document.addEventListener(
+    'click',
+    (e) => {
+        if (!state.umenu && !state.bell) {
+            return;
+        }
+
+        if (e.target.closest('.umenu, .pan, [data-act="umenu"], [data-act="bell"]')) {
+            return;
+        }
+
+        state.umenu = false;
+        state.bell = false;
+        render();
+    },
+    true
+);
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && (state.umenu || state.bell)) {
+        state.umenu = false;
+        state.bell = false;
+        render();
+    }
+});
+
 const RIPPLE_TARGETS = '.btn,.topic,.pubtop .lnk,.pilllnk,.backl,.tabs3r button';
 
 document.addEventListener('pointerdown', (e) => {
