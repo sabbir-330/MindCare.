@@ -5406,3 +5406,30 @@ html.dark .mc-float:not(.sm) {
         animation-duration: 1.6s;
     }
 }
+
+/* Glass circle while a page opens (replaces the old "Loading MindCare..." text) */
+.mc-boot {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+}
+
+.mc-boot .mc-orb,
+.mc-veil.page .mc-orb {
+    width: 100px;
+    height: 100px;
+    margin: 0;
+}
+
+.mc-boot .mc-ring,
+.mc-veil.page .mc-ring {
+    width: 42px;
+    height: 42px;
+}
+
+.mc-veil.page {
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    animation-delay: 0.12s;
+}

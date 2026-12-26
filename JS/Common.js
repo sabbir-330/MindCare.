@@ -796,6 +796,7 @@ function applyDark() {
 
     try {
         localStorage.setItem(darkKey(), state.dark ? '1' : '0');
+        sessionStorage.setItem('mindcare_dark_now', state.dark ? '1' : '0');
         localStorage.removeItem('mindcare_dark');
     } catch (e) {}
 }
@@ -1653,8 +1654,31 @@ function leavePage(v) {
         sessionStorage.setItem('mindcare_hist', JSON.stringify(state.hist || []));
     } catch (e) {}
 
+    showPageBusy();
     location.href = PAGE_FILES[pageKey(v, state.p)];
 }
+
+// Glass circle while the next page loads (no MindCare text). The green tick, if showing, stays instead.
+function showPageBusy() {
+    if (document.querySelector('.mc-float, .mc-ok, .mc-veil.page')) {
+        return;
+    }
+
+    const v = document.createElement('div');
+
+    v.className = 'mc-veil page';
+    v.setAttribute('role', 'status');
+    v.setAttribute('aria-label', 'Loading');
+    v.innerHTML = '<div class="mc-box"><div class="mc-orb"><div class="mc-ring"></div></div></div>';
+    document.body.appendChild(v);
+}
+
+// Coming back with the browser Back button can show the old page from memory: remove the circle
+window.addEventListener('pageshow', () => {
+    Array.prototype.forEach.call(document.querySelectorAll('.mc-veil.page'), (v) => {
+        v.remove();
+    });
+});
 
 function showDataError(message) {
     document.getElementById('app').innerHTML = `<div class="lcard card">
