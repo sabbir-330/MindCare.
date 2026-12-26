@@ -1249,7 +1249,9 @@ forms.report = function (d) {
 };
 
 forms.login = function (d) {
-    apiForm('POST', '/api/login', { username: d.username, password: d.password }, () => {
+    const role = state.p.lr === 'counselor' ? 'counselor' : 'student';
+
+    apiForm('POST', '/api/login', { username: d.username, password: d.password, role }, () => {
         afterLogin();
     });
 };

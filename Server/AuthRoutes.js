@@ -78,6 +78,16 @@ api.add("POST", "/api/login", "guest", ({ req, body }) => {
         check.fail(401, admin ? "Wrong admin username or password." : "Wrong username or password.");
     }
 
+    // User login takes only users, Counselor login takes only counselors
+    if (!admin && (body.role === "student" || body.role === "counselor") && user.role !== body.role) {
+        check.fail(
+            403,
+            user.role === "counselor"
+                ? "This is a counselor account. Please use Counselor login."
+                : "This is a user account. Please use User login."
+        );
+    }
+
     auth.clearAttempts(lockKey);
     loginCheck(user);
 
