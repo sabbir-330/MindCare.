@@ -27,7 +27,9 @@ const connect = async (uri, dbName) => {
     } catch (e) {
         throw new Error("The mongodb package is missing. Run npm install first.");
     }
-    dns.setServers(["8.8.8.8", "1.1.1.1"]);
+        if (!process.env.RENDER) {
+        dns.setServers(["8.8.8.8", "1.1.1.1"]);
+    }
     client = new driver.MongoClient(uri, { serverSelectionTimeoutMS: 15000 });
     await client.connect();
     base = client.db(dbName);
