@@ -5013,3 +5013,61 @@ html.dark .topnav.sc {
     -webkit-backdrop-filter: blur(18px) saturate(160%);
     backdrop-filter: blur(18px) saturate(160%);
 }
+
+/* ===================== Day mode final glass (Option B) ===================== */
+
+/* Let the soft theme-blue light behind the page show through the glass */
+html:not(.dark) body,
+html:not(.dark) body.in {
+    background: transparent;
+}
+
+html:not(.dark) body::before {
+    background:
+        radial-gradient(1400px 900px at 20% 10%, rgba(88, 152, 216, 0.11), transparent 75%),
+        radial-gradient(1400px 900px at 85% 95%, rgba(40, 90, 186, 0.085), transparent 75%),
+        linear-gradient(160deg, rgba(88, 152, 216, 0.035), rgba(40, 90, 186, 0.055));
+}
+
+/* Cards: less white so they read as glass */
+html:not(.dark) .card,
+html:not(.dark) .kc,
+html:not(.dark) .kpi:not(.dk),
+html:not(.dark) .scard,
+html:not(.dark) .tile,
+html:not(.dark) .rsc-card,
+html:not(.dark) .lcard {
+    background: rgba(255, 255, 255, 0.22) !important;
+    border: 1px solid rgba(255, 255, 255, 0.9) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+}
+
+/* ===================== Rounded top bar and bottom bar ===================== */
+
+.appmain .topnav {
+    margin: 12px 12px 0 !important;
+    top: 12px;
+    border-radius: 20px !important;
+}
+
+@media (max-width: 900px) {
+    .appmain .topnav {
+        margin: 8px 8px 0 !important;
+        top: 8px;
+        border-radius: 18px !important;
+    }
+
+    .bnav {
+        left: 8px;
+        right: 8px;
+        bottom: calc(8px + env(safe-area-inset-bottom));
+        padding: 6px;
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.85);
+    }
+
+    html.dark .bnav {
+        border-color: rgba(255, 255, 255, 0.1);
+    }
+}
