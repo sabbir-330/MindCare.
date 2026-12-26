@@ -5605,3 +5605,79 @@ html.dark .topic.on:hover {
     border-color: #285aba !important;
     color: #ffffff !important;
 }
+
+/* Report review (admin) */
+.chip.grn {
+    background: #e3f6ec;
+    color: #157a47;
+}
+
+html.dark .chip.grn {
+    background: rgba(34, 181, 107, 0.18);
+    color: #7fe0ae;
+}
+
+.btn.grnbtn {
+    background: #1f9d5c;
+    color: #fff;
+    border-color: #1f9d5c;
+}
+
+.rreview {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: rgba(40, 90, 186, 0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+html.dark .rreview {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.rstep {
+    display: block;
+    margin-top: 12px;
+}
+
+.rfake,
+.histtag {
+    color: #c4343a;
+    font-weight: 600;
+}
+
+html.dark .rfake,
+html.dark .histtag {
+    color: #ff9a9a;
+}
+
+.banner.hist,
+.banner.rwarn {
+    margin-bottom: 10px;
+    font-size: 13px;
+}
+
+/* Locked chat after a report */
+.clock {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: #fdecec;
+    color: #9b2c31;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.clock svg {
+    flex: none;
+}
+
+html.dark .clock {
+    background: rgba(229, 72, 77, 0.15);
+    color: #ffb3b3;
+}

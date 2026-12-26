@@ -1,8 +1,27 @@
+// Earlier deleted accounts that used the same email
+function deletionNote(c) {
+    const em = String(c.email || '').toLowerCase();
+    const past = (db.history || []).filter((h) => em && h.email === em);
+
+    if (!past.length) {
+        return '';
+    }
+
+    const byAdmin = past.filter((h) => h.by === 'admin').length;
+    const bySelf = past.length - byAdmin;
+    const who = [byAdmin ? `${byAdmin} by admin` : '', bySelf ? `${bySelf} by themselves` : '']
+        .filter(Boolean)
+        .join(', ');
+
+    return `<div class="banner red hist">This email had a counselor account before. Deleted ${past.length} time${past.length === 1 ? '' : 's'} (${who}).${past.length >= 1 && c.status === 'pending' ? ' This is their last chance: if you reject, this email cannot apply again.' : ''}</div>`;
+}
+
 function counselorDetail(c) {
     const ap = db.appts.filter((a) => a.cid === c.id).length;
     const fs = freeSlots(c.id).length;
 
     return (
+        deletionNote(c) +
         `<div class="cvh">
                 <span class="ccav">
                     ${escapeHtml((c.name || 'C').slice(0, 2).toUpperCase())}
@@ -92,12 +111,24 @@ views.approvals = function () {
                             )}
                         </span>
                         <div class="g"><div class="aline"><b>${escapeHtml(c.name)}</b><span class="chip">${c.status}</span></div>
-                            <div class="muted">${escapeHtml(c.spec)}${qualificationLine(c) ? ` | ${qualificationLine(c)}` : ''}</div>
+                            <div class="muted">${escapeHtml(c.spec)}${qualificationLine(c) ? ` | ${qualificationLine(c)}` : ''}</div>${
+                                (db.history || []).some((h) => h.email === String(c.email || '').toLowerCase())
+                                    ? '<div class="small histtag">Had a deleted account before</div>'
+                                    : ''
+                            }${
+                                c.status === 'suspended'
+                                    ? `<div class="small histtag">Suspended${c.suspendedUntil ? ` until ${escapeHtml(c.suspendedUntil)}` : ''}: ${escapeHtml(c.suspendReason || '')}</div>`
+                                    : ''
+                            }
                         </div>
                         <div class="aprbtns">
                             <button class="btn sm ${c.status === 'pending' ? '' : 'sec'}" data-act="cview" data-id="${c.id}">
                                 ${c.status === 'pending' ? 'Review' : 'View details'}
                             </button>${
+                                c.status === 'suspended'
+                                    ? `<button class="btn sm" data-act="unsuspendc" data-id="${c.id}">Unsuspend</button>`
+                                    : ''
+                            }${
                                 c.status === 'pending'
                                     ? ''
                                     : `<button class="btn sm danger" data-act="askremovec" data-id="${c.id}">Remove</button>`
@@ -176,5 +207,14 @@ actions.doremovec = function (id) {
         state.modal = null;
         render();
         toast('Counselor removed');
+    });
+};
+
+actions.unsuspendc = function (id) {
+    const c = findUser(id);
+
+    apiAction('POST', `/api/users/${id}/suspend`, undefined, () => {
+        toast(`${c ? c.name || c.username : 'Counselor'} is active again`);
+        render();
     });
 };

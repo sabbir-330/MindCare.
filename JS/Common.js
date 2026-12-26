@@ -312,7 +312,8 @@ Object.assign(ICONS, {
     alert: 'M12 3l10 18H2zM12 10v5M12 18h.01',
     chart: 'M4 20V4M4 20h16M8 16v-5M13 16V8M18 16v-9',
     gear: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19 12a7 7 0 00-.1-1.2l2-1.5-2-3.4-2.4 1a7 7 0 00-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.5A7 7 0 005 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.4-1c.6.5 1.3.9 2 1.2l.4 2.7h4l.4-2.7c.7-.3 1.4-.7 2-1.2l2.4 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z',
-    clock: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2'
+    clock: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2',
+    lock: 'M6 11h12v10H6zM8 11V7a4 4 0 018 0v4'
 });
 
 const NAV_ICONS = {
@@ -1446,7 +1447,7 @@ forms.report = function (d) {
             toast(
                 res.auto
                     ? 'Report sent. The account was suspended automatically.'
-                    : 'Report sent to the admin'
+                    : 'Thanks for helping keep MindCare safe. Your report is under review.'
             );
             render();
         }

@@ -43,14 +43,22 @@ views.cchat = function () {
                     ${escapeHtml((su ? su.username : '?').slice(0, 2).toUpperCase())}
                 </span>
                 <div class="g"><b>${escapeHtml(su ? su.username : 'deleted user')}</b>${su && su.status === 'suspended' ? ' <span class="chip">suspended</span>' : ''}</div>
-                <button class="btn danger sm" data-act="reportuser" data-id="${sid}">
+${
+                    (db.locks || []).indexOf(sid) > -1
+                        ? '<span class="chip red">Reported</span>'
+                        : `<button class="btn danger sm" data-act="reportuser" data-id="${sid}">
                     ${buttonIcon('flag')}Report
-                </button>
+                </button>`
+                }
             </div>${msgs(thread(sid, u.id))}
-            <form data-form="creply" class="row" style="flex-wrap:nowrap;margin-top:12px">
+${
+                (db.locks || []).indexOf(sid) > -1
+                    ? `<div class="clock" role="status">${icon('lock', '#c4343a')}<span>This chat is locked because a report was made. You can no longer send messages here.</span></div>`
+                    : `<form data-form="creply" class="row" style="flex-wrap:nowrap;margin-top:12px">
                 <input class="in" name="text" placeholder="Reply" aria-label="Reply" autocomplete="off" required>
                 <button class="btn" type="submit">Send</button>
-            </form>
+            </form>`
+            }
         </div>`;
 };
 
@@ -62,6 +70,7 @@ actions.reportuser = function (id) {
         body: `<form data-form="report" class="stack" style="gap:6px">
                 <input type="hidden" name="uid" value="${id}">
                 <p class="small" style="margin:0 0 6px">The admin will see your reason and the last 5 messages of this chat.</p>
+                <div class="banner red rwarn">Only report real problems. A false report without a valid reason can get your account suspended for 7 days or deleted.</div>
                 <label class="l" for="r_reason">Reason</label>
                 <select class="in" id="r_reason" name="reason" required><option value="">Choose a reason</option><option>Abusive language</option><option>Threat</option><option>Spam</option><option>Inappropriate content</option><option>Other</option></select>
                 <label class="l" for="r_det">What happened?</label>

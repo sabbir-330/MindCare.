@@ -34,11 +34,26 @@ views.chat = function () {
                 .join('')}
         </div>${state.p.crisis ? `<div class="banner red" role="alert" style="margin-bottom:12px"><strong>You matter, and help is available.</strong> Your counselor has been alerted. If you are in danger right now, call 999.<br>${escapeHtml(db.settings.helpline)}</div>` : ''}
         <div class="card">
+            <div class="chead">
+                <span class="chav">${escapeHtml(((findUser(cid) || {}).name || 'C').replace(/^Dr\.?\s*/, '').slice(0, 2).toUpperCase())}</span>
+                <div class="g"><b>${escapeHtml((findUser(cid) || {}).name || 'Counselor')}</b></div>
+${
+                    (db.locks || []).indexOf(cid) > -1
+                        ? '<span class="chip red">Reported</span>'
+                        : `<button class="btn danger sm" data-act="reportcounselor" data-id="${cid}">
+                    ${buttonIcon('flag')}Report
+                </button>`
+                }
+            </div>
             ${msgs(thread(u.id, cid))}
-            <form data-form="send" class="row" style="flex-wrap:nowrap;margin-top:12px">
+${
+                (db.locks || []).indexOf(cid) > -1
+                    ? `<div class="clock" role="status">${icon('lock', '#c4343a')}<span>This chat is locked because a report was made. You can no longer send messages here.</span></div>`
+                    : `<form data-form="send" class="row" style="flex-wrap:nowrap;margin-top:12px">
                 <input class="in" name="text" placeholder="Type a message" aria-label="Message" autocomplete="off" required>
                 <button class="btn" type="submit">Send</button>
-            </form>
+            </form>`
+            }
             <p class="small" style="margin-top:8px">Only you and this counselor can see this chat.</p>
         </div>`;
 };
@@ -55,6 +70,44 @@ forms.send = function (d) {
             state.p.crisis = true;
         }
 
+        render();
+    });
+};
+
+actions.reportcounselor = function (id) {
+    const c = findUser(id);
+
+    state.modal = {
+        title: `Report ${c ? c.name || c.username : 'counselor'}`,
+        body: `<form data-form="creport" class="stack" style="gap:6px">
+                <input type="hidden" name="cid" value="${id}">
+                <p class="small" style="margin:0 0 6px">The admin will see your reason and the last 5 messages of this chat.</p>
+                <div class="banner red rwarn">Only report real problems. A false report without a valid reason can get your account suspended for 7 days or deleted.</div>
+                <label class="l" for="r_reason">Reason</label>
+                <select class="in" id="r_reason" name="reason" required><option value="">Choose a reason</option><option>Abusive language</option><option>Threat</option><option>Spam</option><option>Inappropriate content</option><option>Other</option></select>
+                <label class="l" for="r_det">What happened?</label>
+                <textarea class="in" id="r_det" name="details" placeholder="Short description" maxlength="300"></textarea>
+                <button class="btn danger" type="submit" style="margin-top:10px">
+                    ${buttonIcon('flag')}Send report
+                </button>
+            </form>`,
+        actions: [{ label: 'Cancel', act: 'closemodal', cls: 'sec' }]
+    };
+    render();
+};
+
+forms.creport = function (d) {
+    const reason = (d.reason || '').trim();
+
+    if (!reason) {
+        toast('Please choose a reason', true);
+
+        return;
+    }
+
+    apiAction('POST', '/api/creports', { cid: Number(d.cid), reason, details: (d.details || '').trim() }, () => {
+        state.modal = null;
+        toast('Thanks for helping keep MindCare safe. Your report is under review.');
         render();
     });
 };

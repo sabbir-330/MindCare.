@@ -25,10 +25,11 @@ views.cprofile = function () {
 actions.askdelcounselor = function () {
     state.modal = {
         title: 'Delete your counselor account?',
-        body: `<p>This permanently removes your account. Your free slots are deleted, open bookings are cancelled and those users get a notice. Your chats are deleted too. It cannot be undone.</p>`,
+        body: `<div class="banner red">Warning: this cannot be undone.</div>
+            <p>Your account, free slots and chats will be deleted. Open bookings will be cancelled and those users will get a notice.</p>`,
         actions: [
-            { label: 'Yes, delete my account', act: 'dodelcounselor', cls: 'warn' },
-            { label: 'Keep my account', act: 'closemodal', cls: 'sec' }
+            { label: 'Cancel', act: 'closemodal', cls: 'sec' },
+            { label: 'Delete', act: 'dodelcounselor', cls: 'warn' }
         ]
     };
     render();

@@ -170,6 +170,10 @@ api.add("POST", "/api/chats", "student", ({ body, user }) => {
         check.fail(400, "That counselor is not available.");
     }
 
+    if (rules.chatLocked(user.id, cid)) {
+        check.fail(403, "This chat is locked because a report was made.");
+    }
+
     store.data().chats.push({
         id: store.nextId(),
         thread: `${user.id}-${cid}`,
@@ -180,6 +184,44 @@ api.add("POST", "/api/chats", "student", ({ body, user }) => {
     store.notify(cid, `New message from ${user.username}`);
 
     return { crisis: rules.crisisCheck(text, user.id, cid) };
+});
+
+// A user reports their counselor (same rules as a counselor reporting a user)
+const REPORT_REASONS = ["Abusive language", "Threat", "Spam", "Inappropriate content", "Other"];
+
+api.add("POST", "/api/creports", "student", ({ body, user }) => {
+    const db = store.data();
+    const cid = check.id(body.cid);
+    const counselor = store.findUser(cid);
+    const reason = check.oneOf(body.reason, REPORT_REASONS, "Reason");
+    const details = check.optionalText(body.details, "Details", 300);
+    const today = store.dateText(0);
+    const chat = db.chats.filter((m) => m.thread === `${user.id}-${cid}`);
+    const mine = chat.length > 0 || db.appts.some((a) => a.sid === user.id && a.cid === cid);
+
+    if (!counselor || counselor.role !== "counselor" || !mine) {
+        check.fail(400, "You can only report your own counselor.");
+    }
+
+    if (db.reports.some((r) => r.uid === cid && r.by === user.id && store.dayOf(r.t) === today)) {
+        check.fail(429, "You already reported this counselor today");
+    }
+
+    db.reports.push({
+        id: store.nextId(),
+        uid: cid,
+        by: user.id,
+        reason,
+        details,
+        evidence: chat.slice(-5).map((m) => ({ from: m.from, text: m.text })),
+        status: "open",
+        t: Date.now(),
+        action: ""
+    });
+    store.notifyRole("admin", `New report on counselor ${counselor.name || counselor.username}: ${reason}`);
+    store.notify(user.id, "Thanks for helping keep MindCare safe. Your report is under review.");
+
+    return { auto: rules.autoSuspendCheck(cid) };
 });
 
 api.add("POST", "/api/mindmate", "student", ({ body, user }) => {

@@ -116,7 +116,16 @@ api.add("POST", "/api/register", "guest", ({ body }) => {
     }
 
     if (sameEmail && !oldSignup) {
+        if (role === "counselor" && sameEmail.role === "counselor" && sameEmail.status === "rejected") {
+            check.fail(403, "This email can no longer be used for a counselor account.");
+        }
+
         check.fail(409, "That email is already used.");
+    }
+
+    // A counselor email gets one more chance after a deletion, never a third account
+    if (role === "counselor" && rules.deletionsOf(email).length >= 2) {
+        check.fail(403, "This email can no longer be used for a counselor account.");
     }
 
     const pw = auth.hashPassword(password);
@@ -311,7 +320,7 @@ api.add("PUT", "/api/notifications/read", "any", ({ user }) => {
 
 // A counselor deletes their own account
 api.add("DELETE", "/api/counselor-account", "counselor", ({ req, user }) => {
-    rules.removeCounselor(user.id);
+    rules.removeCounselor(user.id, "self");
     auth.endSession(req);
     auth.endUserSessions(user.id);
 
@@ -319,32 +328,9 @@ api.add("DELETE", "/api/counselor-account", "counselor", ({ req, user }) => {
 });
 
 api.add("DELETE", "/api/account", "student", ({ req, user }) => {
-    const db = store.data();
-    const id = user.id;
-
-    db.appts
-        .filter((a) => a.sid === id && (a.status === "pending" || a.status === "confirmed"))
-        .forEach((a) => {
-            const slot = db.slots.find((s) => s.id === a.slotId);
-
-            if (slot) {
-                slot.booked = false;
-            }
-        });
-
-    db.appts = db.appts.filter((a) => a.sid !== id);
-    db.moods = db.moods.filter((m) => m.uid !== id);
-    db.chats = db.chats.filter((m) => m.thread.split("-")[0] !== String(id));
-    db.aichat = db.aichat.filter((m) => m.uid !== id);
-    db.alerts = db.alerts.filter((a) => a.uid !== id);
-    db.notifs = db.notifs.filter((n) => n.uid !== id);
-    db.journal = db.journal.filter((j) => j.uid !== id);
-    db.checks = db.checks.filter((c) => c.uid !== id);
-    db.bookmarks = db.bookmarks.filter((b) => b.uid !== id);
-    db.reports = db.reports.filter((r) => r.uid !== id);
-    db.users = db.users.filter((u) => u.id !== id);
+    rules.removeStudent(user.id);
     auth.endSession(req);
-    auth.endUserSessions(id);
+    auth.endUserSessions(user.id);
 
     return { token: "", asUser: null };
 });

@@ -46,7 +46,7 @@ api.add("POST", "/api/counselors/:id/reject", "admin", ({ params }) => {
 api.add("DELETE", "/api/counselors/:id", "admin", ({ params }) => {
     const id = check.id(params.id);
 
-    if (!rules.removeCounselor(id)) {
+    if (!rules.removeCounselor(id, "admin")) {
         check.fail(404, "Counselor not found.");
     }
 
@@ -55,22 +55,23 @@ api.add("DELETE", "/api/counselors/:id", "admin", ({ params }) => {
     return {};
 });
 
+// Suspend or unsuspend a user or a counselor
 api.add("POST", "/api/users/:id/suspend", "admin", ({ params }) => {
     const user = store.findUser(check.id(params.id));
 
-    if (!user || user.role !== "student") {
+    if (!user || (user.role !== "student" && user.role !== "counselor")) {
         check.fail(404, "User not found.");
     }
 
     if (user.status === "active") {
-        user.status = "suspended";
-        user.suspendReason = "Suspended by admin";
-        user.suspendedUntil = null;
-        store.notify(user.id, "Your account was suspended by the admin.");
-    } else {
+        rules.suspendUser(user, 0, "Suspended by admin");
+    } else if (user.status === "suspended") {
         user.status = "active";
         user.suspendReason = "";
         user.suspendedUntil = null;
+        store.notify(user.id, "Your account is active again. The admin finished the review.");
+    } else {
+        check.fail(400, "This account cannot be changed here.");
     }
 
     return {};
@@ -117,16 +118,62 @@ api.add("POST", "/api/reports/:id/suspend", "admin", ({ params, body }) => {
         check.fail(400, "Suspend time is not valid.");
     }
 
-    user.status = "suspended";
-    user.suspendReason = why;
-    user.suspendedUntil = days ? store.dateText(days) : null;
+    rules.suspendUser(user, days, why);
     store.data().reports.forEach((r) => {
         if (r.uid === report.uid && r.status === "open") {
             r.status = "actioned";
             r.action = `Suspended ${days ? `${days} days` : "permanently"}: ${why}`;
         }
     });
-    store.notify(user.id, `Your account was suspended: ${why}`);
+
+    return {};
+});
+
+// The report was checked and is true: thank the person who sent it
+api.add("POST", "/api/reports/:id/valid", "admin", ({ params }) => {
+    const report = findReport(params);
+
+    if (report.review) {
+        check.fail(400, "This report was already reviewed.");
+    }
+
+    report.review = "valid";
+    store.notify(report.by, "After review, your report was found valid and action was taken. Thank you.");
+
+    return {};
+});
+
+// The report was false: suspend the sender for 7 days, or delete their account
+api.add("POST", "/api/reports/:id/fake", "admin", ({ params, body }) => {
+    const report = findReport(params);
+    const act = check.oneOf(body.act, ["suspend", "delete"], "Action");
+    const sender = store.findUser(report.by);
+
+    if (report.review) {
+        check.fail(400, "This report was already reviewed.");
+    }
+
+    report.review = "fake";
+    report.status = "dismissed";
+    report.action = "False report";
+
+    if (!sender || sender.role === "admin") {
+        return {};
+    }
+
+    if (act === "suspend") {
+        sender.fakeSuspends = (sender.fakeSuspends || 0) + 1;
+        report.action = "False report: sender suspended 7 days";
+        rules.suspendUser(sender, 7, "False report without a valid reason");
+    } else {
+        if (sender.role === "counselor") {
+            rules.removeCounselor(sender.id, "admin");
+        } else {
+            rules.removeStudent(sender.id);
+        }
+
+        auth.endUserSessions(sender.id);
+    }
 
     return {};
 });

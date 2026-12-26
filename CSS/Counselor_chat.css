@@ -3,3 +3,35 @@
     background: #f2f6fc;
     border-bottom-left-radius: 4px;
 }
+
+/* Chat header with the counselor's name and the Report button */
+.chead {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #e2ecf8;
+}
+
+.chead .g {
+    flex: 1;
+    min-width: 0;
+}
+
+.chead b {
+    color: #102850;
+}
+
+.chav {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #e3eefc;
+    color: #285aba;
+    font-weight: 800;
+    font-size: 13px;
+    display: grid;
+    place-items: center;
+    flex: none;
+}

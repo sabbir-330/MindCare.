@@ -28,3 +28,13 @@
         flex: 1;
     }
 }
+
+.aprbtns .btn {
+    white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+    .aprbtns .btn {
+        flex: 1 1 auto;
+    }
+}

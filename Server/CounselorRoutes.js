@@ -126,6 +126,10 @@ api.add("POST", "/api/replies", "counselor", ({ body, user }) => {
         check.fail(400, "You can only reply to your own users.");
     }
 
+    if (rules.chatLocked(sid, user.id)) {
+        check.fail(403, "This chat is locked because a report was made.");
+    }
+
     store.data().chats.push({
         id: store.nextId(),
         thread: `${sid}-${user.id}`,
@@ -190,6 +194,7 @@ api.add("POST", "/api/reports", "counselor", ({ body, user }) => {
         action: ""
     });
     store.notifyRole("admin", `New report on ${student.username}: ${reason}`);
+    store.notify(user.id, "Thanks for helping keep MindCare safe. Your report is under review.");
 
     return { auto: rules.autoSuspendCheck(uid) };
 });

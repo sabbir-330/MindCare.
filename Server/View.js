@@ -29,7 +29,8 @@ const studentCard = (u) => ({
     username: u.username,
     status: u.status,
     suspendReason: u.suspendReason || "",
-    suspendedUntil: u.suspendedUntil || null
+    suspendedUntil: u.suspendedUntil || null,
+    fakeSuspends: u.fakeSuspends || 0
 });
 
 const addUnique = (list, user) => {
@@ -51,6 +52,8 @@ const emptyView = (db) => ({
     checks: [],
     bookmarks: [],
     reports: [],
+    history: [],
+    locks: [],
     resources: db.resources,
     settings: { helpline: db.settings.helpline, keywords: [] }
 });
@@ -118,6 +121,7 @@ const adminView = (db, out) => {
     out.moods = db.moods.map((m) => ({ id: m.id, uid: m.uid, date: m.date, val: m.val, note: "" }));
     out.alerts = db.alerts;
     out.reports = db.reports;
+    out.history = Array.isArray(db.history) ? db.history : [];
     out.settings = { helpline: db.settings.helpline, keywords: db.settings.keywords.slice() };
 };
 
@@ -136,6 +140,14 @@ const viewFor = (user) => {
 
     out.users = [privateUser(user)].concat(out.users.filter((u) => u.id !== user.id));
     out.notifs = db.notifs.filter((n) => n.uid === user.id);
+    // People this account can no longer chat with because of a report
+    db.reports.forEach((r) => {
+        const other = r.by === user.id ? r.uid : r.uid === user.id ? r.by : null;
+
+        if (other && out.locks.indexOf(other) < 0) {
+            out.locks.push(other);
+        }
+    });
 
     if (user.role === "student") {
         studentView(db, user, out);
