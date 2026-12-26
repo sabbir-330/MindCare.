@@ -8,13 +8,14 @@ try {
     nodemailer = null;
 }
 
-const brevoKey = process.env.BREVO_API_KEY || "";
+const scriptUrl = process.env.MAIL_SCRIPT_URL || "";
+const scriptSecret = process.env.MAIL_SCRIPT_SECRET || "";
 
-const ready = () => !!(brevoKey || (nodemailer && config.mail.host));
+const ready = () => !!(scriptUrl || (nodemailer && config.mail.host));
 
 const status = () => {
-    if (brevoKey) {
-        return "on (Brevo API)";
+    if (scriptUrl) {
+        return "on (Google Apps Script)";
     }
 
     if (!nodemailer) {
@@ -32,42 +33,31 @@ const message = (code, purpose) => ({
             : `Your MindCare code is ${code}. It works for 2 minutes.\n\nIf you did not ask for this, you can ignore this email.`
 });
 
-const sender = () => {
-    const from = config.mail.from || config.mail.user || "";
-    const match = from.match(/^\s*(.*?)\s*<\s*([^>]+)\s*>\s*$/);
-
-    if (match) {
-        return { name: match[1] || "MindCare", email: match[2] };
-    }
-
-    return { name: "MindCare", email: from.trim() };
-};
-
-const sendWithBrevo = (to, code, purpose) => {
+const sendWithScript = (to, code, purpose) => {
     const { subject, text } = message(code, purpose);
 
-    return fetch("https://api.brevo.com/v3/smtp/email", {
+    return fetch(scriptUrl, {
         method: "POST",
-        headers: {
-            "api-key": brevoKey,
-            "content-type": "application/json",
-            accept: "application/json"
-        },
-        body: JSON.stringify({
-            sender: sender(),
-            to: [{ email: to }],
-            subject,
-            textContent: text
-        })
-    }).then((res) => {
-        if (!res.ok) {
-            return res.text().then((body) => {
-                throw new Error(`Brevo error ${res.status}: ${body.slice(0, 200)}`);
-            });
-        }
+        headers: { "content-type": "text/plain" },
+        body: JSON.stringify({ secret: scriptSecret, to, subject, text, name: "MindCare" }),
+        redirect: "follow"
+    })
+        .then((res) => res.text())
+        .then((body) => {
+            let result = null;
 
-        return res.json();
-    });
+            try {
+                result = JSON.parse(body);
+            } catch (e) {
+                throw new Error(`Mail script gave a bad reply: ${body.slice(0, 200)}`);
+            }
+
+            if (!result.ok) {
+                throw new Error(`Mail script error: ${result.error}`);
+            }
+
+            return result;
+        });
 };
 
 const sendWithSmtp = (to, code, purpose) => {
@@ -92,6 +82,6 @@ const sendWithSmtp = (to, code, purpose) => {
     });
 };
 
-const sendCode = (to, code, purpose) => (brevoKey ? sendWithBrevo(to, code, purpose) : sendWithSmtp(to, code, purpose));
+const sendCode = (to, code, purpose) => (scriptUrl ? sendWithScript(to, code, purpose) : sendWithSmtp(to, code, purpose));
 
 module.exports = { ready, status, sendCode };
