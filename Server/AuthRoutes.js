@@ -309,6 +309,15 @@ api.add("PUT", "/api/notifications/read", "any", ({ user }) => {
     return {};
 });
 
+// A counselor deletes their own account
+api.add("DELETE", "/api/counselor-account", "counselor", ({ req, user }) => {
+    rules.removeCounselor(user.id);
+    auth.endSession(req);
+    auth.endUserSessions(user.id);
+
+    return { token: "", asUser: null };
+});
+
 api.add("DELETE", "/api/account", "student", ({ req, user }) => {
     const db = store.data();
     const id = user.id;

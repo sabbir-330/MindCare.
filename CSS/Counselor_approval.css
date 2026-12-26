@@ -12,3 +12,19 @@
         flex-wrap: wrap;
     }
 }
+
+.aprbtns {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 900px) {
+    .aprbtns {
+        width: 100%;
+    }
+
+    .aprbtns .btn {
+        flex: 1;
+    }
+}

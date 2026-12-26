@@ -85,4 +85,33 @@ const liftExpired = (user) => {
     }
 };
 
-module.exports = { crisisCheck, autoSuspendCheck, suspendMessage, liftExpired };
+
+// Remove a counselor and everything tied to them. Users with an open booking get a notice.
+const removeCounselor = (id) => {
+    const db = store.data();
+    const counselor = db.users.find((u) => u.id === id && u.role === "counselor");
+
+    if (!counselor) {
+        return false;
+    }
+
+    const name = counselor.name || counselor.username;
+
+    db.appts
+        .filter((a) => a.cid === id && (a.status === "pending" || a.status === "confirmed"))
+        .forEach((a) => {
+            store.notify(a.sid, `Your session with ${name} on ${a.date} at ${a.time} was cancelled because the counselor is no longer on MindCare.`);
+        });
+
+    db.slots = db.slots.filter((s) => s.cid !== id);
+    db.appts = db.appts.filter((a) => a.cid !== id);
+    db.chats = db.chats.filter((m) => String(m.thread).split("-")[1] !== String(id));
+    db.alerts = db.alerts.filter((a) => a.cid !== id);
+    db.notifs = db.notifs.filter((n) => n.uid !== id);
+    db.reports = db.reports.filter((r) => r.by !== id);
+    db.users = db.users.filter((u) => u.id !== id);
+
+    return true;
+};
+
+module.exports = { crisisCheck, autoSuspendCheck, suspendMessage, liftExpired, removeCounselor };

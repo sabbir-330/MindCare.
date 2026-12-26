@@ -1,6 +1,8 @@
 const api = require("./Api");
 const store = require("./Store");
 const check = require("./Check");
+const rules = require("./Rules");
+const auth = require("./Auth");
 
 const findReport = (params) => {
     const report = store.data().reports.find((r) => r.id === check.id(params.id));
@@ -36,6 +38,19 @@ api.add("POST", "/api/counselors/:id/reject", "admin", ({ params }) => {
 
     user.status = "rejected";
     store.notify(user.id, "Your counselor application was not approved");
+
+    return {};
+});
+
+// The admin removes a counselor
+api.add("DELETE", "/api/counselors/:id", "admin", ({ params }) => {
+    const id = check.id(params.id);
+
+    if (!rules.removeCounselor(id)) {
+        check.fail(404, "Counselor not found.");
+    }
+
+    auth.endUserSessions(id);
 
     return {};
 });

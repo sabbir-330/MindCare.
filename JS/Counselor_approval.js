@@ -94,9 +94,15 @@ views.approvals = function () {
                         <div class="g"><div class="aline"><b>${escapeHtml(c.name)}</b><span class="chip">${c.status}</span></div>
                             <div class="muted">${escapeHtml(c.spec)}${qualificationLine(c) ? ` | ${qualificationLine(c)}` : ''}</div>
                         </div>
-                        <button class="btn sm ${c.status === 'pending' ? '' : 'sec'}" data-act="cview" data-id="${c.id}">
-                            ${c.status === 'pending' ? 'Review' : 'View details'}
-                        </button>
+                        <div class="aprbtns">
+                            <button class="btn sm ${c.status === 'pending' ? '' : 'sec'}" data-act="cview" data-id="${c.id}">
+                                ${c.status === 'pending' ? 'Review' : 'View details'}
+                            </button>${
+                                c.status === 'pending'
+                                    ? ''
+                                    : `<button class="btn sm danger" data-act="askremovec" data-id="${c.id}">Remove</button>`
+                            }
+                        </div>
                     </div>`
                 )
                 .join('')}
@@ -145,4 +151,30 @@ actions.cview = function (id) {
         actions: [{ label: 'Close', act: 'closemodal', cls: 'sec' }]
     };
     render();
+};
+
+actions.askremovec = function (id) {
+    const c = findUser(id);
+
+    if (!c) {
+        return;
+    }
+
+    state.modal = {
+        title: `Remove ${c.name || c.username}?`,
+        body: `<p>This permanently removes the counselor account. Their free slots are deleted, open bookings are cancelled and those users get a notice. Their chats are deleted too. It cannot be undone.</p>`,
+        actions: [
+            { label: 'Yes, remove', act: 'doremovec', cls: 'warn', id: c.id },
+            { label: 'Cancel', act: 'closemodal', cls: 'sec' }
+        ]
+    };
+    render();
+};
+
+actions.doremovec = function (id) {
+    apiAction('DELETE', `/api/counselors/${id}`, undefined, () => {
+        state.modal = null;
+        render();
+        toast('Counselor removed');
+    });
 };

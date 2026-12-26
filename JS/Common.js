@@ -1013,6 +1013,8 @@ const BUSY_TEXT = [
     [/\/api\/resources/, 'Saving', 'Done'],
     [/\/api\/settings/, 'Saving settings', 'Saved'],
     [/\/api\/counselors\/\d+\/approve/, 'Approving', 'Approved'],
+    [/\/api\/counselors\/\d+$/, 'Removing counselor', 'Removed'],
+    [/\/api\/counselor-account/, 'Deleting your account', 'Done'],
     [/\/api\/counselors\/\d+\/reject/, 'Rejecting', 'Rejected'],
     [/\/api\/users\/\d+\/suspend/, 'Updating account', 'Done'],
     [/\/api\/account/, 'Deleting your data', 'Done']

@@ -14,7 +14,35 @@ views.cprofile = function () {
         </form>
         <div style="margin-top:16px">
             ${passwordCard()}
+        </div>
+        <div class="card" style="margin-top:16px">
+            <h2>Delete account</h2>
+            <p class="muted">Permanently remove your counselor account, your slots, bookings and chats.</p>
+            <button class="btn danger" data-act="askdelcounselor">Delete my account</button>
         </div>`;
+};
+
+actions.askdelcounselor = function () {
+    state.modal = {
+        title: 'Delete your counselor account?',
+        body: `<p>This permanently removes your account. Your free slots are deleted, open bookings are cancelled and those users get a notice. Your chats are deleted too. It cannot be undone.</p>`,
+        actions: [
+            { label: 'Yes, delete my account', act: 'dodelcounselor', cls: 'warn' },
+            { label: 'Keep my account', act: 'closemodal', cls: 'sec' }
+        ]
+    };
+    render();
+};
+
+actions.dodelcounselor = function () {
+    apiAction('DELETE', '/api/counselor-account', undefined, () => {
+        setToken('');
+        state.uid = null;
+        state.modal = null;
+        state.hist = [];
+        go('home');
+        toast('Your account was deleted');
+    });
 };
 
 forms.profile = function (d) {
