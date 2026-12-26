@@ -5519,3 +5519,38 @@ html.dark .mc-bad .mc-orb {
     position: fixed;
     inset: 0;
 }
+
+/* Back buttons (login, sign up, forgot password, public pages): small glass pill */
+.backl {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 16px;
+    min-height: 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow:
+        0 6px 16px -8px rgba(40, 90, 186, 0.35),
+        inset 0 1px 0 #fff;
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    backdrop-filter: blur(14px) saturate(160%);
+}
+
+.backl:hover {
+    text-decoration: none;
+    background: rgba(255, 255, 255, 0.7);
+}
+
+html.dark .backl {
+    color: #c9dbff;
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 255, 255, 0.14);
+    box-shadow:
+        0 6px 16px -8px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+html.dark .backl:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
