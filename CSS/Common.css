@@ -5554,3 +5554,46 @@ html.dark .backl {
 html.dark .backl:hover {
     background: rgba(255, 255, 255, 0.12);
 }
+
+/* Notifications panel (bell): solid card so the text is easy to read, all roles */
+.pan {
+    background: #ffffff !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    border: 1px solid #e2ecf8 !important;
+    box-shadow: 0 18px 40px -18px rgba(16, 40, 80, 0.35) !important;
+    color: #0f1d33 !important;
+}
+
+.pan strong,
+.pan .li span:not(.small) {
+    color: #0f1d33 !important;
+}
+
+.pan .small {
+    color: #5b6b82 !important;
+}
+
+.pan .li {
+    border-bottom-color: #edf2f9 !important;
+}
+
+html.dark .pan {
+    background: #16223f !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+    box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.7) !important;
+    color: #f1f5ff !important;
+}
+
+html.dark .pan strong,
+html.dark .pan .li span:not(.small) {
+    color: #f1f5ff !important;
+}
+
+html.dark .pan .small {
+    color: #a9b6d1 !important;
+}
+
+html.dark .pan .li {
+    border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
