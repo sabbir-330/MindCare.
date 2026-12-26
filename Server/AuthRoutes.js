@@ -67,11 +67,13 @@ api.add("POST", "/api/login", "guest", ({ req, body }) => {
         check.fail(429, "Too many wrong tries. Please wait 10 minutes and try again.");
     }
 
-    const user = db.users.find(
+    const matches = db.users.filter(
         (u) =>
             (admin ? u.role === "admin" : u.role !== "admin") &&
             (u.username === key || (u.email && u.email.toLowerCase() === key))
     );
+    // A finished account wins over an unfinished sign up with the same username
+    const user = matches.find((u) => u.status !== "unverified") || matches[0];
 
     if (!user || !auth.checkPassword(user, password)) {
         auth.failedAttempt(lockKey);
@@ -108,7 +110,8 @@ api.add("POST", "/api/register", "guest", ({ body }) => {
     const sameEmail = db.users.find((u) => u.email && u.email.toLowerCase() === email);
     const oldSignup = sameEmail && sameEmail.status === "unverified" ? sameEmail : null;
 
-    if (db.users.some((u) => u.username === username && u !== oldSignup)) {
+    // A sign up that never entered its email code does not hold the username
+    if (db.users.some((u) => u.username === username && u !== oldSignup && u.status !== "unverified")) {
         check.fail(409, "That username is taken. Try another one.");
     }
 
@@ -184,6 +187,14 @@ api.add("POST", "/api/verify-email", "guest", ({ body }) => {
     if (hashCode(code) !== user.verify.hash) {
         user.verify.tries += 1;
         check.fail(400, "That code is not correct.");
+    }
+
+    // Whoever enters the code first gets the username
+    const db = store.data();
+
+    if (db.users.some((u) => u !== user && u.username === user.username && u.status !== "unverified")) {
+        db.users = db.users.filter((u) => u !== user);
+        check.fail(409, "Someone just took that username. Please sign up again with another one.");
     }
 
     user.status = user.nextStatus || "active";
