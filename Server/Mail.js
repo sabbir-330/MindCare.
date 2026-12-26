@@ -28,7 +28,8 @@ const status = () => {
 // A clear, personal-looking email (plain text and HTML) is much less likely to be marked as spam
 const message = (code, purpose) => {
     const verify = purpose === "verify";
-    const subject = verify ? `${code} is your MindCare verification code` : `${code} is your MindCare password reset code`;
+    // No code in the subject: short "code" subjects from a gmail.com address look like spam to Gmail
+    const subject = verify ? "Please confirm your MindCare email" : "Reset your MindCare password";
     const lead = verify
         ? "Thanks for joining MindCare. Use this code to confirm your email address:"
         : "We got a request to reset your MindCare password. Use this code to continue:";
