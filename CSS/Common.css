@@ -5190,3 +5190,219 @@ html:not(.dark) .topnav.sc {
         flex: none;
     }
 }
+
+/* ===================== Loading circle and green tick ===================== */
+
+.mc-stage {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 300px;
+    gap: 8px;
+}
+
+.mc-busy > *:not(.mc-stage) {
+    display: none !important;
+}
+
+.mc-busy .mc-stage {
+    display: flex;
+    animation: mcIn 0.25s ease both;
+}
+
+.mc-orb {
+    width: 128px;
+    height: 128px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    margin: 10px 0 8px;
+    background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.25) 55%, rgba(255, 255, 255, 0.12));
+    border: 1.5px solid rgba(255, 255, 255, 0.95);
+    box-shadow:
+        0 0 0 1px rgba(40, 90, 186, 0.12),
+        0 22px 44px -18px rgba(40, 90, 186, 0.45),
+        inset 0 2px 0 #fff,
+        inset 0 -10px 24px -12px rgba(40, 90, 186, 0.25);
+    -webkit-backdrop-filter: blur(18px) saturate(170%);
+    backdrop-filter: blur(18px) saturate(170%);
+}
+
+.mc-ring {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 4px solid rgba(40, 90, 186, 0.15);
+    border-top-color: #285aba;
+    border-right-color: #5898d8;
+    animation: mcSpin 0.8s linear infinite;
+}
+
+.mc-check {
+    display: none;
+}
+
+.mc-ok .mc-orb {
+    background: radial-gradient(circle at 30% 25%, #6ee7a8, #22b56b 55%, #13985a);
+    border-color: rgba(255, 255, 255, 0.7);
+    box-shadow:
+        0 0 0 6px rgba(34, 181, 107, 0.15),
+        0 22px 44px -16px rgba(19, 152, 90, 0.6),
+        inset 0 2px 0 rgba(255, 255, 255, 0.6);
+    animation: mcPop 0.35s ease both;
+}
+
+.mc-ok .mc-ring {
+    display: none;
+}
+
+.mc-ok .mc-check {
+    display: block;
+}
+
+.mc-ok .mc-check path {
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+    animation: mcDraw 0.35s 0.1s ease forwards;
+}
+
+.mc-t {
+    font-size: 20px;
+    font-weight: 800;
+    color: #102850;
+    margin: 0;
+}
+
+.mc-s {
+    font-size: 14px;
+    color: #55657d;
+    margin: 0;
+}
+
+/* Small circle in the middle of the screen for other actions */
+.mc-veil {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    display: grid;
+    place-items: center;
+    background: rgba(233, 240, 255, 0.3);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    animation: mcIn 0.2s ease both;
+}
+
+.mc-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+}
+
+.mc-veil .mc-orb,
+.mc-float.sm .mc-orb {
+    width: 100px;
+    height: 100px;
+    margin: 0 0 4px;
+}
+
+.mc-veil .mc-ring {
+    width: 42px;
+    height: 42px;
+}
+
+.mc-veil .mc-t,
+.mc-float.sm .mc-t {
+    font-size: 16px;
+}
+
+/* The green tick floats on top and fades away by itself; the screen below already works */
+.mc-float {
+    position: fixed;
+    inset: 0;
+    z-index: 310;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+}
+
+.mc-float.out {
+    opacity: 0;
+}
+
+.mc-float:not(.sm) {
+    border-radius: 24px;
+    background: rgba(235, 242, 255, 0.92);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+}
+
+html.dark .mc-orb {
+    background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.06) 60%);
+    border-color: rgba(255, 255, 255, 0.18);
+    box-shadow:
+        0 22px 44px -18px rgba(0, 0, 0, 0.6),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+html.dark .mc-ring {
+    border-color: rgba(255, 255, 255, 0.12);
+    border-top-color: #9cc3ff;
+    border-right-color: #5898d8;
+}
+
+html.dark .mc-ok .mc-orb {
+    background: radial-gradient(circle at 30% 25%, #6ee7a8, #22b56b 55%, #13985a);
+    border-color: rgba(255, 255, 255, 0.35);
+}
+
+html.dark .mc-t {
+    color: #eef3ff;
+}
+
+html.dark .mc-s {
+    color: #b3c0dc;
+}
+
+html.dark .mc-veil {
+    background: rgba(10, 18, 40, 0.35);
+}
+
+html.dark .mc-float:not(.sm) {
+    background: rgba(22, 34, 64, 0.92);
+}
+
+@keyframes mcSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes mcIn {
+    from {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+}
+
+@keyframes mcPop {
+    from {
+        transform: scale(0.85);
+    }
+}
+
+@keyframes mcDraw {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mc-ring {
+        animation-duration: 1.6s;
+    }
+}

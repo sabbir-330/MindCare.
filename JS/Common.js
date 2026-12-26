@@ -981,9 +981,178 @@ function failed(e, inline) {
     }
 }
 
+/* ===================== Loading circle and green tick ===================== */
+/* It shows only while the server is working. It never adds waiting time:
+   the tick fades out on its own while the next screen is already usable. */
+
+const BUSY_CARD_FORMS = {
+    login: ['Checking your details', 'Welcome back', 'Taking you to your dashboard'],
+    adminlogin: ['Checking your details', 'Welcome back', 'Taking you to your dashboard'],
+    register: ['Creating your account', 'Account created', 'You are all set'],
+    verify: ['Checking your code', 'Verified', 'You are all set'],
+    forgot: ['Sending your code', 'Code sent', 'Check your email'],
+    forgot2: ['Updating your password', 'Password updated', 'Please log in']
+};
+
+const BUSY_SKIP = /\/api\/(chats|replies|notifications\/read|bookmarks|resend-code)/;
+
+const BUSY_TEXT = [
+    [/\/api\/moods/, 'Saving your mood', 'Mood saved'],
+    [/\/api\/journal/, 'Saving', 'Saved'],
+    [/\/api\/slots/, 'Saving slot', 'Done'],
+    [/\/api\/appointments\/\d+\/accept/, 'Accepting', 'Accepted'],
+    [/\/api\/appointments\/\d+\/decline/, 'Declining', 'Declined'],
+    [/\/api\/appointments\/\d+\/cancel/, 'Cancelling', 'Cancelled'],
+    [/\/api\/appointments\/\d+\/complete/, 'Saving', 'Completed'],
+    [/\/api\/appointments/, 'Booking your session', 'Request sent'],
+    [/\/api\/password/, 'Updating password', 'Password updated'],
+    [/\/api\/resources/, 'Saving', 'Done'],
+    [/\/api\/settings/, 'Saving settings', 'Saved'],
+    [/\/api\/counselors\/\d+\/approve/, 'Approving', 'Approved'],
+    [/\/api\/counselors\/\d+\/reject/, 'Rejecting', 'Rejected'],
+    [/\/api\/users\/\d+\/suspend/, 'Updating account', 'Done'],
+    [/\/api\/account/, 'Deleting your data', 'Done']
+];
+
+const TICK_SVG =
+    '<svg class="mc-check" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
+
+let busyCard = null;
+
+function orbHtml(title, sub) {
+    return `<div class="mc-orb"><div class="mc-ring"></div>${TICK_SVG}</div>${title ? `<p class="mc-t">${escapeHtml(title)}</p>` : ''}${sub ? `<p class="mc-s">${escapeHtml(sub)}</p>` : ''}`;
+}
+
+function startCardBusy(form, words) {
+    const card = form.closest('.lcard, .regc, .card');
+
+    if (!card) {
+        return;
+    }
+
+    const stage = document.createElement('div');
+
+    stage.className = 'mc-stage';
+    stage.setAttribute('role', 'status');
+    stage.innerHTML = orbHtml(words[0], 'Just a moment...');
+    card.appendChild(stage);
+    card.classList.add('mc-busy');
+    busyCard = { card, words };
+}
+
+function floatTick(rect, title, sub, small) {
+    const el = document.createElement('div');
+
+    el.className = `mc-float${small ? ' sm' : ''}`;
+    el.innerHTML = `<div class="mc-box mc-ok">${orbHtml(title, sub)}</div>`;
+
+    if (rect) {
+        el.style.left = `${rect.left}px`;
+        el.style.top = `${rect.top}px`;
+        el.style.width = `${rect.width}px`;
+        el.style.height = `${rect.height}px`;
+    }
+
+    document.body.appendChild(el);
+    setTimeout(() => {
+        el.classList.add('out');
+    }, 650);
+    setTimeout(() => {
+        el.remove();
+    }, 1100);
+}
+
+function busyStart(url) {
+    if (busyCard) {
+        busyCard.started = true;
+
+        return { card: true };
+    }
+
+    if (BUSY_SKIP.test(url)) {
+        return null;
+    }
+
+    const words = (BUSY_TEXT.find((x) => x[0].test(url)) || [null, 'Please wait', 'Done']).slice(1);
+    const job = { words, veil: null };
+
+    // Show the circle only if the server takes longer than a blink, so quick actions do not flash
+    job.timer = setTimeout(() => {
+        const v = document.createElement('div');
+
+        v.className = 'mc-veil';
+        v.setAttribute('role', 'status');
+        v.innerHTML = `<div class="mc-box">${orbHtml(words[0], '')}</div>`;
+        document.body.appendChild(v);
+        job.veil = v;
+    }, 300);
+
+    return job;
+}
+
+function busyDone(job, ok) {
+    if (!job) {
+        return;
+    }
+
+    if (job.card) {
+        const b = busyCard;
+
+        busyCard = null;
+
+        if (!b || !b.card) {
+            return;
+        }
+
+        if (!ok) {
+            b.card.classList.remove('mc-busy');
+
+            const st = b.card.querySelector('.mc-stage');
+
+            if (st) {
+                st.remove();
+            }
+
+            return;
+        }
+
+        // Turn the circle green right where it is. If the next step replaces the card
+        // straight away, the tick floats on top for a moment instead. Nothing waits for it.
+        const rect = b.card.getBoundingClientRect();
+        const st = b.card.querySelector('.mc-stage');
+
+        if (st) {
+            st.innerHTML = orbHtml(b.words[1], b.words[2]);
+        }
+
+        b.card.classList.add('mc-ok');
+        setTimeout(() => {
+            if (!document.body.contains(b.card)) {
+                floatTick(rect, b.words[1], b.words[2], false);
+            }
+        }, 0);
+
+        return;
+    }
+
+    clearTimeout(job.timer);
+
+    if (job.veil) {
+        job.veil.remove();
+
+        if (ok) {
+            floatTick(null, '', '', true);
+        }
+    }
+}
+
 function apiAction(method, url, body, done) {
+    const job = busyStart(url);
+
     api(method, url, body)
         .then((res) => {
+            busyDone(job, true);
+
             if (done) {
                 done(res);
             } else {
@@ -991,13 +1160,17 @@ function apiAction(method, url, body, done) {
             }
         })
         .catch((e) => {
+            busyDone(job, false);
             failed(e, false);
         });
 }
 
 function apiForm(method, url, body, done) {
+    const job = busyStart(url);
+
     api(method, url, body)
         .then((res) => {
+            busyDone(job, true);
             state.err = '';
 
             if (done) {
@@ -1007,6 +1180,7 @@ function apiForm(method, url, body, done) {
             }
         })
         .catch((e) => {
+            busyDone(job, false);
             failed(e, true);
         });
 }
@@ -1353,7 +1527,24 @@ document.addEventListener('submit', (e) => {
     state.errForm = f.dataset.form;
 
     if (h) {
+        const words = BUSY_CARD_FORMS[f.dataset.form];
+
+        if (words && !busyCard) {
+            busyCard = { pending: true };
+        }
+
         h(Object.fromEntries(new FormData(f)), f);
+
+        // A request started and the form is still on screen: show the circle inside the card
+        if (words && busyCard && busyCard.pending) {
+            const started = busyCard.started;
+
+            busyCard = null;
+
+            if (started && document.body.contains(f)) {
+                startCardBusy(f, words);
+            }
+        }
     }
 });
 document.addEventListener('change', (e) => {
