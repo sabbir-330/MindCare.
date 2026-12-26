@@ -995,6 +995,10 @@ const BUSY_CARD_FORMS = {
     forgot2: ['Updating your password', 'Password updated', 'Please log in']
 };
 
+// Only these show the green tick, and the next screen opens right after it
+const TICK_FORMS = ['login', 'adminlogin', 'register', 'verify'];
+const TICK_TIME = 900;
+
 const BUSY_SKIP = /\/api\/(chats|replies|notifications\/read|bookmarks|resend-code)/;
 
 const BUSY_TEXT = [
@@ -1038,7 +1042,7 @@ function startCardBusy(form, words) {
     stage.innerHTML = orbHtml(words[0], 'Just a moment...');
     card.appendChild(stage);
     card.classList.add('mc-busy');
-    busyCard = { card, words };
+    busyCard = { card, words, form: form.dataset.form };
 }
 
 function floatTick(rect, title, sub, small) {
@@ -1091,9 +1095,9 @@ function busyStart(url) {
     return job;
 }
 
-function busyDone(job, ok) {
+function busyDone(job, ok, res) {
     if (!job) {
-        return;
+        return 0;
     }
 
     if (job.card) {
@@ -1102,10 +1106,13 @@ function busyDone(job, ok) {
         busyCard = null;
 
         if (!b || !b.card) {
-            return;
+            return 0;
         }
 
-        if (!ok) {
+        // Sign up that still needs the email code is not finished yet: no tick there
+        const tick = ok && TICK_FORMS.indexOf(b.form) > -1 && !(res && res.verify);
+
+        if (!tick) {
             b.card.classList.remove('mc-busy');
 
             const st = b.card.querySelector('.mc-stage');
@@ -1114,7 +1121,7 @@ function busyDone(job, ok) {
                 st.remove();
             }
 
-            return;
+            return 0;
         }
 
         // Turn the circle green right where it is. If the next step replaces the card
@@ -1133,18 +1140,16 @@ function busyDone(job, ok) {
             }
         }, 0);
 
-        return;
+        return TICK_TIME;
     }
 
     clearTimeout(job.timer);
 
     if (job.veil) {
         job.veil.remove();
-
-        if (ok) {
-            floatTick(null, '', '', true);
-        }
     }
+
+    return 0;
 }
 
 function apiAction(method, url, body, done) {
@@ -1171,13 +1176,22 @@ function apiForm(method, url, body, done) {
 
     api(method, url, body)
         .then((res) => {
-            busyDone(job, true);
+            const wait = busyDone(job, true, res);
+
             state.err = '';
 
-            if (done) {
-                done(res);
+            const next = () => {
+                if (done) {
+                    done(res);
+                } else {
+                    render();
+                }
+            };
+
+            if (wait) {
+                setTimeout(next, wait);
             } else {
-                render();
+                next();
             }
         })
         .catch((e) => {
