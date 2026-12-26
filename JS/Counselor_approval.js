@@ -91,7 +91,7 @@ views.approvals = function () {
                                     .toUpperCase()
                             )}
                         </span>
-                        <div class="g"><b>${escapeHtml(c.name)}</b> <span class="chip">${c.status}</span>
+                        <div class="g"><div class="aline"><b>${escapeHtml(c.name)}</b><span class="chip">${c.status}</span></div>
                             <div class="muted">${escapeHtml(c.spec)}${qualificationLine(c) ? ` | ${qualificationLine(c)}` : ''}</div>
                         </div>
                         <button class="btn sm ${c.status === 'pending' ? '' : 'sec'}" data-act="cview" data-id="${c.id}">

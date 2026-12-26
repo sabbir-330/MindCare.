@@ -55,31 +55,29 @@ views.users = function () {
         <div class="card">
             <p class="small">Anonymous usernames only. No chat or mood content is shown here.</p>${
                 l.length
-                    ? l
+                    ? `<div class="ulist">${l
                           .map((c) => {
                               const n = db.reports.filter(
                                   (r) => r.uid === c.id && r.status === 'open'
                               ).length;
 
-                              return `<div class="li">
-                              <span><strong>${escapeHtml(c.username)}</strong> <span class="chip">${c.status}</span>${
+                              return `<div class="li uli">
+                              <div class="uline"><strong class="uname">${escapeHtml(c.username)}</strong><span class="ust"><span class="chip">${c.status}</span>${
                                   n
                                       ? ` <span class="rbadge">
                               ${n} report${n > 1 ? 's' : ''}
                           </span>`
                                       : ''
-                              }${
-                                  c.status === 'suspended'
-                                      ? `<br>
-                          <span class="small">${escapeHtml(c.suspendReason || 'Suspended by admin')}${c.suspendedUntil ? `, until ${formatDate(c.suspendedUntil)}` : ''}</span>`
-                                      : ''
-                              }</span>
-                              <button class="btn ${c.status === 'active' ? 'danger' : 'sec'} sm" data-act="suspend" data-id="${c.id}">
+                              }</span><button class="btn ${c.status === 'active' ? 'danger' : 'sec'} sm" data-act="suspend" data-id="${c.id}">
                                   ${c.status === 'active' ? 'Suspend' : 'Reactivate'}
-                              </button>
+                              </button></div>${
+                                  c.status === 'suspended'
+                                      ? `<span class="small">${escapeHtml(c.suspendReason || 'Suspended by admin')}${c.suspendedUntil ? `, until ${formatDate(c.suspendedUntil)}` : ''}</span>`
+                                      : ''
+                              }
                           </div>`;
                           })
-                          .join('')
+                          .join('')}</div>`
                     : '<p class="muted">No users.</p>'
             }
         </div>`;
