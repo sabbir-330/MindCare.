@@ -342,6 +342,7 @@ const NAV_ICONS = {
 };
 
 Object.assign(ICONS, {
+    sun: 'M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4M12 8a4 4 0 100 8 4 4 0 000-8z',
     moon: 'M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z',
     home: 'M4 11l8-7 8 7v9a1 1 0 01-1 1h-5v-6h-4v6H5a1 1 0 01-1-1z',
     menu: 'M5 7l5 5-5 5M12 7l5 5-5 5',
@@ -445,6 +446,9 @@ function pubShell(c) {
                     <button class="lnk${on('helpline')}" data-act="nav" data-v="helpline">Get help now</button>
                     <button class="lnk${on('privacy')}" data-act="nav" data-v="privacy">Privacy</button>
                 </nav>
+                <button class="ibtn pubdark" data-act="dark" aria-label="Toggle dark mode" title="Light or dark mode">
+                    ${icon(state.dark ? 'sun' : 'moon', '#1B3D7A')}
+                </button>
                 <button class="btn navlogin" data-act="tologin" data-v="user">Log in</button>
                 <button class="btn sec navlogin" data-act="toreg" data-v="user">Create account</button>
                 <button class="burger" data-act="drawer" aria-label="Open menu">
@@ -683,7 +687,7 @@ function shell(c) {
                     </form>
                     <span class="sp"></span>
                     <button class="ibtn" data-act="dark" aria-label="Toggle dark mode" title="Light or dark mode">
-                       ${icon('moon', '#1B3D7A')}
+                       ${icon(state.dark ? 'sun' : 'moon', '#1B3D7A')}
                      </button>
                     <button class="ibtn" data-act="nav" data-v="${chatv}" aria-label="Messages">
                         ${icon('chat', '#1B3D7A')}
@@ -775,11 +779,24 @@ function modalHtml() {
         </div>`;
 }
 
+function darkKey() {
+    return `mindcare_dark_${state.uid || 'guest'}`;
+}
+
+function readDark() {
+    try {
+        return localStorage.getItem(darkKey()) === '1';
+    } catch (e) {
+        return false;
+    }
+}
+
 function applyDark() {
     document.documentElement.classList.toggle('dark', !!state.dark);
 
     try {
-        localStorage.setItem('mindcare_dark', state.dark ? '1' : '0');
+        localStorage.setItem(darkKey(), state.dark ? '1' : '0');
+        localStorage.removeItem('mindcare_dark');
     } catch (e) {}
 }
 
@@ -1617,10 +1634,7 @@ function startPolling() {
 }
 
 function openPage(notice) {
-    try {
-        state.dark = localStorage.getItem('mindcare_dark') === '1';
-    } catch (e) {}
-
+    state.dark = readDark();
     applyDark();
     state.view = document.body.dataset.view;
     state.p = {};

@@ -3753,3 +3753,1253 @@ main.wrap > .backl {
         gap: 8px;
     }
 }
+
+/* ===================== Glass theme (day and night) ===================== */
+
+html,
+body,
+body.in {
+    background: linear-gradient(135deg, #e9f0ff 0%, #eef4ff 50%, #f1efff 100%) fixed;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        radial-gradient(520px 420px at 0% 0%, rgba(157, 188, 255, 0.35), transparent 70%),
+        radial-gradient(520px 460px at 100% 25%, rgba(195, 203, 255, 0.32), transparent 70%),
+        radial-gradient(520px 420px at 45% 100%, rgba(181, 220, 255, 0.3), transparent 70%);
+}
+
+.sidebar,
+.top,
+.pubtop,
+.card,
+.kc,
+.kpi,
+.scard,
+.tile,
+.mod,
+.pan,
+.umenu,
+.dside,
+.bnav,
+.foot {
+    background: rgba(255, 255, 255, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 8px 28px rgba(40, 90, 186, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+}
+
+.ibtn,
+.whoami,
+.rolepill,
+.pills,
+.kgo,
+.tbtn,
+.btn.sec,
+.btn.sec.navlogin,
+.burger,
+.topnav .sin,
+.rpill,
+.backpro,
+.topic,
+.in,
+input,
+select,
+textarea {
+    background-color: rgba(255, 255, 255, 0.62);
+}
+
+.nav.on,
+.dlink.on,
+nav.pub .lnk.on,
+.lnk.on {
+    background: rgba(255, 255, 255, 0.78);
+}
+
+.kpi.dk {
+    background: linear-gradient(135deg, rgba(72, 120, 214, 0.9), rgba(40, 90, 186, 0.88));
+    border-color: rgba(255, 255, 255, 0.45);
+}
+
+.kpi.dk .kgo {
+    background: rgba(255, 255, 255, 0.22);
+}
+
+.pubdark {
+    margin-right: 6px;
+}
+
+/* ----- Night mode: generated from the light colours above ----- */
+
+html.dark a {
+    color: #abc1ec;
+}
+
+html.dark .muted {
+    color: #b3c0dc;
+}
+
+html.dark .small {
+    color: #b3c0dc;
+}
+
+html.dark .in {
+    color: #e9effc;
+}
+
+html.dark .chip.red {
+    background-color: rgba(252, 228, 228, 0.14);
+    color: #eaadad;
+}
+
+html.dark .chip.amb {
+    background-color: rgba(255, 241, 232, 0.14);
+    color: #f3bfa4;
+}
+
+html.dark .chip.gray {
+    background-color: rgba(255, 255, 255, 0.07);
+    color: #e9effc;
+}
+
+html.dark .top {
+    background-color: rgba(255, 255, 255, 0.07);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+html.dark nav.pub {
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+html.dark nav.pub .lnk.on {
+    background-color: rgba(227, 238, 252, 0.14);
+    color: #abc2ec;
+}
+
+html.dark nav.pub .lnk:hover {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .btn.sec.navlogin {
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1.5px solid rgba(255, 255, 255, 0.12);
+    color: #abc2ec;
+}
+
+html.dark .btn.sec.navlogin:hover {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .burger {
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #abc2ec;
+}
+
+html.dark .dside {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .dhead .logo2 {
+    color: #abc2ec;
+}
+
+html.dark .dlink {
+    color: #e9effc;
+}
+
+html.dark .dlink.on {
+    background-color: rgba(227, 238, 252, 0.14);
+    color: #abc2ec;
+}
+
+html.dark .dlink:hover {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .tline {
+    color: #e9effc;
+}
+
+html.dark .backl {
+    color: #abc1ec;
+}
+
+html.dark .lnk {
+    color: #e9effc;
+}
+
+html.dark .lnk:hover {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .lnk.on {
+    background-color: rgba(234, 241, 255, 0.14);
+    color: #abc1ec;
+}
+
+html.dark .pill span {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .banner.pur {
+    background-color: rgba(255, 255, 255, 0.07);
+    color: #c2b9de;
+}
+
+html.dark .banner.red {
+    background-color: rgba(252, 228, 228, 0.14);
+    color: #eaadad;
+}
+
+html.dark .banner.org {
+    background-color: rgba(255, 241, 232, 0.14);
+    color: #e0c6b7;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+html.dark .banner.grn {
+    background-color: rgba(234, 241, 255, 0.14);
+    color: #abc1ec;
+}
+
+html.dark .li {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+html.dark .err {
+    color: #e8afaf;
+}
+
+html.dark .mod {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark pre {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .pan {
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+html.dark .foot {
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    background-color: rgba(255, 255, 255, 0.07);
+    color: #b3c0dc;
+}
+
+html.dark .lt {
+    background-color: rgba(194, 218, 250, 0.14);
+}
+
+html.dark .pubtop {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+html.dark .rolepill {
+    color: #abc2ec;
+}
+
+html.dark .tf-up .btn {
+    border-color: rgba(255, 255, 255, 0.12);
+}
+
+html.dark .tf-up .btn.sec {
+    border-color: rgba(255, 255, 255, 0.12);
+}
+
+html.dark .tf-up .nt .in {
+    color: #e9effc;
+}
+
+html.dark .tf-none {
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1.5px dashed rgba(255, 255, 255, 0.12);
+    color: #b3c0dc;
+}
+
+html.dark .tf-ri {
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+html.dark .tf-h summary {
+    color: #abc1ec;
+}
+
+html.dark .tile {
+    color: #e9effc;
+}
+
+html.dark .tile span {
+    color: #b3c0dc;
+}
+
+html.dark .step {
+    background-color: rgba(226, 236, 248, 0.14);
+    color: #b3c0dc;
+}
+
+html.dark .kv {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+html.dark .kv span {
+    color: #b3c0dc;
+}
+
+html.dark .kv b {
+    color: #e9effc;
+}
+
+html.dark .rolepill {
+    border: 1.5px solid rgba(255, 255, 255, 0.12);
+}
+
+html.dark .umenu {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .umenu .uh {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .umenu .uh b {
+    color: #e9effc;
+}
+
+html.dark .umenu .uh span {
+    color: #b3c0dc;
+}
+
+html.dark .umenu button {
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    background-color: rgba(255, 255, 255, 0.07);
+    color: #e9effc;
+}
+
+html.dark .umenu button:hover {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .umenu button.so {
+    color: #edaaaa;
+}
+
+html.dark .sidebar {
+    color: #e9effc;
+    border-right: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+html.dark .sidebar .brand {
+    color: #e9effc;
+}
+
+html.dark .sidebar .brand span {
+    color: #b3c0dc;
+}
+
+html.dark .nav:hover {
+    color: #e9effc;
+}
+
+html.dark .nav.on {
+    color: #abc2ec;
+}
+
+html.dark .topnav .sin {
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+html.dark .tbtn {
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+html.dark .ibtn {
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+html.dark .whoami {
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #e9effc;
+}
+
+html.dark .whoami .avt {
+    background-color: rgba(214, 230, 251, 0.14);
+    color: #abc2ec;
+}
+
+html.dark .avt {
+    background-color: rgba(214, 230, 251, 0.14);
+    color: #abc2ec;
+}
+
+html.dark .phead p {
+    color: #b3c0dc;
+}
+
+html.dark .rolepill {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .sect {
+    color: #abc2ec;
+}
+
+html.dark .topnav kbd {
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #b3c0dc;
+}
+
+html.dark .pills {
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+html.dark .pills button {
+    color: #b3c0dc;
+}
+
+html.dark .kgo {
+    border: 1.5px solid rgba(255, 255, 255, 0.12);
+    background-color: rgba(255, 255, 255, 0.07);
+    color: #abc2ec;
+}
+
+html.dark .kpi.dk .kgo {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .ks {
+    color: #b3c0dc;
+}
+
+html.dark .dl.up {
+    background-color: rgba(227, 238, 252, 0.14);
+    color: #abc2ec;
+}
+
+html.dark .dl.dn {
+    background-color: rgba(253, 232, 232, 0.14);
+    color: #edaaaa;
+}
+
+html.dark .remind .rt {
+    color: #abc2ec;
+}
+
+html.dark .rrow {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    color: #e9effc;
+}
+
+html.dark .ri {
+    background-color: rgba(227, 238, 252, 0.14);
+}
+
+html.dark .tabs3 {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+html.dark .tabs3 button {
+    color: #b3c0dc;
+}
+
+html.dark .tabs3 button.on {
+    color: #abc2ec;
+}
+
+html.dark .km {
+    color: #b3c0dc;
+}
+
+html.dark .gc {
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background-color: rgba(227, 238, 252, 0.14);
+}
+
+html.dark .gc:hover {
+    background-color: rgba(214, 230, 251, 0.14);
+}
+
+html.dark .gc.ok {
+    background-color: rgba(194, 218, 250, 0.14);
+}
+
+html.dark .gc.num {
+    color: #abc2ec;
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .gc.w {
+    color: #abc2ec;
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .tabs3r {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .tabs3r button {
+    color: #b3c0dc;
+}
+
+html.dark .tabs3r button.on {
+    background-color: rgba(255, 255, 255, 0.07);
+    color: #abc2ec;
+}
+
+html.dark .phone {
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+html.dark .pm {
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+html.dark .topic {
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background-color: rgba(255, 255, 255, 0.07);
+    color: #abc2ec;
+}
+
+html.dark .mcal .mh {
+    color: #b3c0dc;
+}
+
+html.dark .mcal .mw {
+    color: #b3c0dc;
+}
+
+html.dark .mc {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .mc.fut {
+    border: 1px dashed rgba(255, 255, 255, 0.12);
+}
+
+html.dark .mleg {
+    color: #b3c0dc;
+}
+
+html.dark .hl2 {
+    color: #e9effc;
+}
+
+html.dark .ht {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .scard {
+    color: #e9effc;
+}
+
+html.dark .scard small {
+    color: #b3c0dc;
+}
+
+html.dark .scard b {
+    color: #abc2ec;
+}
+
+html.dark .scard p {
+    color: #b3c0dc;
+}
+
+html.dark .sdots i {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .topnav.sc {
+    background-color: rgba(255, 255, 255, 0.07) !important;
+}
+
+html.dark .pubtop {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .sidebar {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .nav {
+    color: #e9effc;
+}
+
+html.dark .nav:hover {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .card,html.dark .kc,html.dark .kpi,html.dark .scard,html.dark .tile {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .kpi:hover .kgo {
+    background-color: rgba(227, 238, 252, 0.14);
+}
+
+html.dark .li:hover {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .chip {
+    color: #abc1ec;
+}
+
+html.dark .btn.sec {
+    color: #abc1ec;
+}
+
+html.dark .btn.sec:hover {
+    color: #abc2ec;
+}
+
+html.dark .topic:hover {
+    background-color: rgba(255, 255, 255, 0.07);
+    color: #abc1ec;
+}
+
+html.dark .in {
+    border: 1.5px solid rgba(255, 255, 255, 0.12);
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .pill input:checked + span {
+    background-color: rgba(227, 238, 252, 0.14);
+}
+
+html.dark .tf-up .btn {
+    color: #abc1ec;
+}
+
+html.dark .tf-up .btn.sec {
+    border: 1.5px solid rgba(255, 255, 255, 0.12);
+}
+
+html.dark .btn.sec {
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1.5px solid rgba(255, 255, 255, 0.12);
+}
+
+html.dark .btn.sec:hover {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .btn.danger {
+    background-color: rgba(255, 255, 255, 0.07);
+    color: #e9afb6;
+    border: 1.5px solid rgba(255, 255, 255, 0.12);
+}
+
+html.dark .nav.on {
+    background-color: rgba(227, 238, 252, 0.14);
+}
+
+html.dark .chip {
+    background-color: rgba(227, 238, 252, 0.14);
+}
+
+html.dark .kpi.dk::after {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+html.dark .tf-up .btn {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .pill span {
+    border: 2px solid rgba(255, 255, 255, 0.12);
+}
+
+html.dark .tile:nth-child(5n + 1) .ti {
+    background-color: rgba(213, 231, 255, 0.14);
+}
+
+html.dark .tile:nth-child(5n + 2) .ti {
+    background-color: rgba(221, 240, 238, 0.14);
+}
+
+html.dark .tile:nth-child(5n + 3) .ti {
+    background-color: rgba(227, 221, 255, 0.14);
+}
+
+html.dark .tile:nth-child(5n + 4) .ti {
+    background-color: rgba(253, 238, 209, 0.14);
+}
+
+html.dark .tile:nth-child(5n + 5) .ti {
+    background-color: rgba(249, 218, 219, 0.14);
+}
+
+html.dark .chip.st-pending {
+    background-color: rgba(255, 244, 214, 0.14);
+    color: #f7daa0;
+}
+
+html.dark .chip.st-ok {
+    background-color: rgba(220, 252, 231, 0.14);
+    color: #a7f0c2;
+}
+
+html.dark .chip.st-bad {
+    background-color: rgba(254, 226, 226, 0.14);
+    color: #f1a6a6;
+}
+
+html.dark .chip.st-info {
+    background-color: rgba(227, 238, 252, 0.14);
+    color: #abc1ec;
+}
+
+html.dark .chip.st-mute {
+    background-color: rgba(255, 255, 255, 0.07);
+    color: #b3c0dc;
+}
+
+html.dark .tile .ti {
+    background-color: rgba(227, 238, 252, 0.14) !important;
+}
+
+html.dark .dvh {
+    color: #e9effc;
+}
+
+html.dark .dvh em {
+    background-color: rgba(227, 238, 252, 0.14);
+    color: #abc1ec;
+}
+
+html.dark .apr .g b {
+    color: #e9effc;
+}
+
+html.dark .vchk {
+    border: 1.5px solid rgba(255, 255, 255, 0.12);
+    color: #e9effc;
+}
+
+html.dark .vchk:hover {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .vchk input {
+    color: #abc1ec;
+}
+
+html.dark .mm-clear {
+    color: #e9afb6;
+}
+
+html.dark .mm-row.ai .mm-b {
+    background-color: rgba(255, 255, 255, 0.07);
+    color: #e9effc;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+html.dark .cempty .ce-ico {
+    background-color: rgba(227, 238, 252, 0.14);
+}
+
+html.dark .rpill {
+    border: 1.5px solid rgba(255, 255, 255, 0.12);
+    background-color: rgba(255, 255, 255, 0.07);
+    color: #e9effc;
+}
+
+html.dark .rpill:hover {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .rsc-band.sun {
+    background-color: rgba(253, 238, 209, 0.14);
+    color: #f7d8a0;
+}
+
+html.dark .rsc-band.lav {
+    background-color: rgba(227, 221, 255, 0.14);
+    color: #b5adea;
+}
+
+html.dark .rsc-band.mint {
+    background-color: rgba(221, 240, 238, 0.14);
+    color: #b0e7db;
+}
+
+html.dark .rsc-band.rose {
+    background-color: rgba(249, 218, 219, 0.14);
+    color: #edaab0;
+}
+
+html.dark .rsc-band.blue {
+    background-color: rgba(213, 231, 255, 0.14);
+    color: #abc1ec;
+}
+
+html.dark .btn.saved {
+    background-color: rgba(227, 238, 252, 0.14);
+    border-color: rgba(255, 255, 255, 0.12);
+}
+
+html.dark .backpro {
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background-color: rgba(255, 255, 255, 0.07);
+    color: #e9effc;
+}
+
+html.dark .backpro .bp-ic {
+    background-color: rgba(227, 238, 252, 0.14);
+    color: #abc1ec;
+}
+
+html.dark .backpro small {
+    color: #b3c0dc;
+}
+
+html.dark .backpro:hover {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .rpt-h b {
+    color: #e9effc;
+}
+
+html.dark .rreason {
+    background-color: rgba(255, 244, 214, 0.14);
+    color: #f7daa0;
+}
+
+html.dark .rdet {
+    color: #e9effc;
+}
+
+html.dark .rev {
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+html.dark .rmsg {
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+html.dark .bnav {
+    background-color: rgba(255, 255, 255, 0.07);
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+html.dark .bnav .bi {
+    color: #b3c0dc;
+}
+
+html.dark .bnav .bi.on {
+    color: #abc1ec;
+    background-color: rgba(227, 238, 252, 0.14);
+}
+
+html.dark .mm-head {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.06);
+}
+
+html.dark .mm-who b {
+    color: #e9effc;
+}
+
+html.dark .mm-who span {
+    color: #b3c0dc;
+}
+
+html.dark .mm-msgs {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .mm-empty h3 {
+    color: #e9effc;
+}
+
+html.dark .mm-sug {
+    background-color: rgba(255, 255, 255, 0.07);
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+html.dark .mm-chip {
+    border: 1.5px solid rgba(255, 255, 255, 0.12);
+    background-color: rgba(255, 255, 255, 0.07);
+    color: #abc1ec;
+}
+
+html.dark .mm-chip:hover {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .mm-bar {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .mm-in {
+    border: 1.5px solid rgba(255, 255, 255, 0.12);
+    background-color: rgba(255, 255, 255, 0.07);
+    color: #e9effc;
+}
+
+html.dark .mm-in:focus {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .mm-note {
+    color: #b3c0dc;
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .mm-about h3,html.dark .mm-human h3 {
+    color: #e9effc;
+}
+
+html.dark .mm-list li {
+    color: #e9effc;
+}
+
+html.dark .mm-list li svg {
+    color: #b0e7db;
+}
+
+html.dark .step.done {
+    background-color: rgba(227, 238, 252, 0.14);
+    color: #abc2ec;
+}
+
+html.dark .apr:hover {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .apr + .apr {
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+html.dark .b.th {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .cslot {
+    background-color: rgba(231, 250, 241, 0.14);
+    color: #a0f7de;
+}
+
+html.dark .fnote {
+    color: #e9effc;
+}
+
+html.dark .hero2l {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+html.dark .hero2l h1 {
+    color: #e9effc;
+}
+
+html.dark .hero2l h1 em {
+    color: #abc1ec;
+}
+
+html.dark .lfoot .lnk {
+    color: #abc1ec;
+}
+
+html.dark .mch-sum div {
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+html.dark .mch-sum span {
+    color: #b3c0dc;
+}
+
+html.dark .mch-sum b {
+    color: #e9effc;
+}
+
+html.dark .mch-plot {
+    border-bottom: 2px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.06);
+}
+
+html.dark .mch-empty {
+    border: 1.5px dashed rgba(255, 255, 255, 0.12);
+}
+
+html.dark .mch-avg em {
+    color: #abc1ec;
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+html.dark .mch-l b {
+    color: #b3c0dc;
+}
+
+html.dark .mch-l small {
+    color: #b3c0dc;
+}
+
+html.dark .mch-l.today b,html.dark .mch-l.today small {
+    color: #abc1ec;
+}
+
+html.dark .mlog .dvm strong {
+    color: #e9effc;
+}
+
+html.dark .mch-plot {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+html.dark .bcol {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .cnt {
+    background-color: rgba(255, 255, 255, 0.07);
+    color: #b3c0dc;
+}
+
+html.dark .empty {
+    border: 1.5px dashed rgba(255, 255, 255, 0.12);
+}
+
+html.dark .nt summary {
+    color: #abc1ec;
+}
+
+html.dark .tf-ri .av2 {
+    background-color: rgba(227, 238, 252, 0.14);
+    color: #abc1ec;
+}
+
+html.dark .bring {
+    background-color: rgba(227, 238, 252, 0.14);
+    border: 3px solid rgba(255, 255, 255, 0.12);
+    color: #abc2ec;
+}
+
+html.dark .tl {
+    color: #e9effc;
+}
+
+html.dark .cq {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+html.dark .rsc-card {
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+html.dark .rsc-body h3 {
+    color: #e9effc;
+}
+
+html.dark .chead {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+html.dark .chead b {
+    color: #e9effc;
+}
+
+html.dark .chav {
+    background-color: rgba(227, 238, 252, 0.14);
+    color: #abc1ec;
+}
+
+html.dark .rrow small {
+    color: #b3c0dc;
+}
+
+html.dark .wd.today {
+    background-color: rgba(227, 238, 252, 0.14);
+}
+
+html.dark .wd b {
+    color: #b3c0dc;
+}
+
+html.dark .wd small {
+    color: #e9effc;
+}
+
+html.dark .rbadge {
+    background-color: rgba(254, 226, 226, 0.14);
+    color: #f1a6a6;
+}
+
+
+/* ----- Night mode: real dark theme instead of colour inversion ----- */
+
+html.dark,
+html.dark img {
+    filter: none;
+}
+
+html.dark,
+html.dark body,
+html.dark body.in {
+    background: #0f1a33 fixed;
+    color: #e6ecfb;
+}
+
+html.dark body::before {
+    background:
+        radial-gradient(520px 420px at 0% 0%, rgba(47, 91, 214, 0.25), transparent 70%),
+        radial-gradient(520px 460px at 100% 25%, rgba(91, 77, 214, 0.18), transparent 70%),
+        radial-gradient(520px 420px at 45% 100%, rgba(23, 140, 179, 0.15), transparent 70%);
+}
+
+html.dark .sidebar,
+html.dark .top,
+html.dark .pubtop,
+html.dark .card,
+html.dark .kc,
+html.dark .kpi,
+html.dark .scard,
+html.dark .tile,
+html.dark .mod,
+html.dark .pan,
+html.dark .umenu,
+html.dark .dside,
+html.dark .bnav,
+html.dark .foot {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+html.dark .mod,
+html.dark .umenu,
+html.dark .dside {
+    background: rgba(22, 34, 64, 0.96);
+}
+
+html.dark .kpi.dk {
+    background: linear-gradient(135deg, rgba(72, 120, 214, 0.85), rgba(40, 90, 186, 0.8));
+    border-color: rgba(255, 255, 255, 0.22);
+}
+
+html.dark .ibtn,
+html.dark .whoami,
+html.dark .rolepill,
+html.dark .pills,
+html.dark .kgo,
+html.dark .tbtn,
+html.dark .btn.sec,
+html.dark .btn.sec.navlogin,
+html.dark .burger,
+html.dark .topnav .sin,
+html.dark .rpill,
+html.dark .backpro,
+html.dark .topic,
+html.dark .in,
+html.dark input,
+html.dark select,
+html.dark textarea,
+html.dark .gc,
+html.dark .chip,
+html.dark .ri,
+html.dark .tabs3r,
+html.dark .ht,
+html.dark pre,
+html.dark .umenu .uh,
+html.dark .pill span,
+html.dark .gc.num,
+html.dark .gc.w,
+html.dark .rmsg,
+html.dark .mm-row.ai .mm-b,
+html.dark .phone {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #e6ecfb;
+    border-color: rgba(255, 255, 255, 0.14);
+}
+
+html.dark .nav.on,
+html.dark .dlink.on,
+html.dark nav.pub .lnk.on,
+html.dark .lnk.on,
+html.dark .tabs3r button.on,
+html.dark .bnav .bi.on,
+html.dark .pill input:checked + span {
+    background: rgba(88, 152, 216, 0.2);
+    color: #b9d3ff;
+}
+
+html.dark h1,
+html.dark h2,
+html.dark h3,
+html.dark h4,
+html.dark b,
+html.dark strong,
+html.dark label,
+html.dark th,
+html.dark .brand b,
+html.dark .logo,
+html.dark .nav,
+html.dark .lnk,
+html.dark .dlink {
+    color: #eef3ff;
+}
+
+html.dark p,
+html.dark small,
+html.dark td,
+html.dark li,
+html.dark .muted,
+html.dark .sub,
+html.dark .brand span {
+    color: #b3c0dc;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+    color: #8392b3;
+}
+
+html.dark svg[stroke="#1B3D7A"],
+html.dark svg[stroke="#55657D"],
+html.dark .burger svg {
+    stroke: #c9dbff;
+}
+
+html.dark .btn:not(.sec):not(.danger),
+html.dark .kpi.dk,
+html.dark .kpi.dk * {
+    color: #fff;
+}
+
+/* Night mode colour variables (text that uses var(--ink) etc.) */
+html.dark {
+    --ink: #eef3ff;
+    --navy: #eef3ff;
+    --mut: #b3c0dc;
+    --line: rgba(255, 255, 255, 0.12);
+    --pd: #c9dbff;
+}
+
+/* Night mode: empty mood faces (no log yet) */
+html.dark svg circle[fill="#fff"] {
+    fill: rgba(255, 255, 255, 0.08);
+    stroke: rgba(255, 255, 255, 0.25);
+}
