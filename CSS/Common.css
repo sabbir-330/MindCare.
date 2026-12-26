@@ -5003,3 +5003,13 @@ html.dark svg circle[fill="#fff"] {
     fill: rgba(255, 255, 255, 0.08);
     stroke: rgba(255, 255, 255, 0.25);
 }
+
+/* Night mode: top bar stays the same soft dark glass, scrolled or not */
+html.dark .top,
+html.dark .topnav,
+html.dark .topnav.sc {
+    background: rgba(22, 34, 64, 0.55) !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+}
