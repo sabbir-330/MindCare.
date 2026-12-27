@@ -124,3 +124,28 @@
         max-width: 100%;
     }
 }
+
+/* Game cards shrink to fit the card on small phones */
+@media (max-width: 480px) {
+    .gmem {
+        grid-template-columns: repeat(4, minmax(0, 72px));
+        gap: 8px;
+    }
+
+    .gnum {
+        grid-template-columns: repeat(3, minmax(0, 84px));
+    }
+
+    .gmem .gc,
+    .gnum .gc {
+        width: 100%;
+        min-width: 0;
+        height: auto;
+        aspect-ratio: 1;
+        padding: 0;
+    }
+
+    .gmem .gc {
+        font-size: 26px;
+    }
+}
