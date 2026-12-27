@@ -38,9 +38,15 @@ function formatTime(t) {
     });
 }
 
+// The login lasts only while this tab is open. Opening MindCare again
+// (a new tab, a link, the browser restarted) always starts at the Home page.
 function getToken() {
     try {
-        return localStorage.getItem(TOKEN_KEY) || '';
+        localStorage.removeItem(TOKEN_KEY);
+    } catch (e) {}
+
+    try {
+        return sessionStorage.getItem(TOKEN_KEY) || '';
     } catch (e) {
         return '';
     }
@@ -49,9 +55,9 @@ function getToken() {
 function setToken(token) {
     try {
         if (token) {
-            localStorage.setItem(TOKEN_KEY, token);
+            sessionStorage.setItem(TOKEN_KEY, token);
         } else {
-            localStorage.removeItem(TOKEN_KEY);
+            sessionStorage.removeItem(TOKEN_KEY);
         }
     } catch (e) {}
 }
