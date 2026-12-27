@@ -51,7 +51,7 @@ views.home = function () {
                 : ''
         }
             <div class="banner org emg"><strong>In an emergency, do not wait.</strong> Call 999 or open <button class="lnk" data-act="nav" data-v="helpline" style="text-decoration:underline;padding:0">Get help now</button>.</div>
-            <p class="fnote">MindCare, a DIU course project. Not a replacement for professional treatment. In an emergency call 999.</p>`
+            <p class="fnote">MindCare, a DIU student project. Not a replacement for professional treatment. In an emergency call 999.</p>`
     );
 };
 

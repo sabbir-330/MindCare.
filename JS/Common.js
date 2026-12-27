@@ -487,7 +487,7 @@ function pubShell(c) {
             state.view === 'home'
                 ? ''
                 : `<footer class="foot">
-            <div class="wrap">MindCare, a DIU course project. Not a replacement for professional treatment. In an emergency call 999.</div>
+            <div class="wrap">MindCare, a DIU student project. Not a replacement for professional treatment. In an emergency call 999.</div>
         </footer>`
         }`;
 }
