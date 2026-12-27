@@ -1430,37 +1430,60 @@ function soundLabel() {
     return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:8px"><path d="${path}"/></svg>Sound: ${on ? 'On' : 'Off'}`;
 }
 
+let LAST_TAP = 0;
+
+function audioCtx() {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+
+    if (!Ctx) {
+        return null;
+    }
+
+    AUDIO = AUDIO || new Ctx();
+
+    return AUDIO;
+}
+
+function tapTone(ctx) {
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(1250, t);
+    osc.frequency.exponentialRampToValueAtTime(900, t + 0.09);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.12, t + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.11);
+}
+
 function playTap() {
     if (!soundOn()) {
         return;
     }
 
     try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
+        const ctx = audioCtx();
 
-        if (!Ctx) {
+        if (!ctx) {
             return;
         }
 
-        AUDIO = AUDIO || new Ctx();
+        LAST_TAP = Date.now();
 
-        if (AUDIO.state === 'suspended') {
-            AUDIO.resume();
+        // Phones keep audio paused until a real tap; wait for it to wake, then play
+        if (ctx.state !== 'running') {
+            ctx.resume()
+                .then(() => tapTone(ctx))
+                .catch(() => {});
+
+            return;
         }
 
-        const t = AUDIO.currentTime;
-        const osc = AUDIO.createOscillator();
-        const gain = AUDIO.createGain();
-
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(1250, t);
-        osc.frequency.exponentialRampToValueAtTime(900, t + 0.09);
-        gain.gain.setValueAtTime(0.0001, t);
-        gain.gain.exponentialRampToValueAtTime(0.12, t + 0.004);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
-        osc.connect(gain).connect(AUDIO.destination);
-        osc.start(t);
-        osc.stop(t + 0.11);
+        tapTone(ctx);
     } catch (e) {}
 }
 
@@ -1496,17 +1519,65 @@ function wantsSound(el) {
     return /report/i.test(el.dataset.act || '') ? false : el.matches(SOUND_BUTTONS);
 }
 
+// On phones a touch only counts as a real tap (allowed to start audio) when the
+// finger lifts, so play on pointerup for touch and on pointerdown for a mouse.
+function tapFrom(e) {
+    const el = e.target && e.target.closest ? e.target.closest('button') : null;
+
+    if (wantsSound(el)) {
+        playTap();
+    }
+}
+
 document.addEventListener(
     'pointerdown',
     (e) => {
-        const el = e.target && e.target.closest ? e.target.closest('button') : null;
-
-        if (wantsSound(el)) {
-            playTap();
+        if (e.pointerType === 'mouse') {
+            tapFrom(e);
         }
     },
     true
 );
+document.addEventListener(
+    'pointerup',
+    (e) => {
+        if (e.pointerType !== 'mouse') {
+            tapFrom(e);
+        }
+    },
+    true
+);
+document.addEventListener(
+    'click',
+    (e) => {
+        // Keyboard (Enter or Space) clicks have no pointer
+        if (e.detail === 0) {
+            tapFrom(e);
+        }
+    },
+    true
+);
+
+// Wake the audio on the first real tap anywhere, so the next sound is not lost
+['touchend', 'click', 'keydown'].forEach((type) => {
+    document.addEventListener(
+        type,
+        () => {
+            if (!soundOn()) {
+                return;
+            }
+
+            try {
+                const ctx = audioCtx();
+
+                if (ctx && ctx.state !== 'running') {
+                    ctx.resume().catch(() => {});
+                }
+            } catch (e) {}
+        },
+        { capture: true, passive: true }
+    );
+});
 
 actions.sound = function () {
     try {
@@ -2006,7 +2077,13 @@ function leavePage(v) {
     } catch (e) {}
 
     showPageBusy();
-    location.href = PAGE_FILES[pageKey(v, state.p)];
+
+    // Let a tap sound that just started finish before the page changes
+    const wait = Math.max(0, 110 - (Date.now() - LAST_TAP));
+
+    setTimeout(() => {
+        location.href = PAGE_FILES[pageKey(v, state.p)];
+    }, wait);
 }
 
 // Glass circle while the next page loads (no MindCare text). The green tick, if showing, stays instead.
