@@ -155,7 +155,14 @@ const chatExtras = (user, out) => {
     people.forEach((id) => {
         const c = me === "student" ? rules.chatStatus(user.id, id) : rules.chatStatus(id, user.id);
 
-        out.chatInfo[id] = { state: c.state, started: !!c.started, date: c.date || "", time: c.time || "" };
+        out.chatInfo[id] = {
+            state: c.state,
+            started: !!c.started,
+            busy: c.busy || "",
+            appt: c.appt ? c.appt.id : 0,
+            date: c.date || "",
+            time: c.time || ""
+        };
     });
 };
 

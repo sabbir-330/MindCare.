@@ -128,7 +128,21 @@ function userChatBottom(info, cname, cid) {
         return `<div class="wait" role="status">${clockIcon}<div><b>Waiting for ${escapeHtml(cname)} to confirm your booking.</b>Requested: <span class="when">${escapeHtml(when)}</span><span class="small">You can chat once the booking is confirmed.</span></div></div>`;
     }
 
-    if (info.state === 'locked') {
+    if (info.state === 'completed') {
+        return glassCard(
+            'heart',
+            'Your session is complete',
+            'Thank you for opening up today. That took real courage. Healing is not a straight line, so be gentle with yourself and take it one small step at a time. Brighter days are ahead of you, and you never have to face them alone.',
+            'This chat is closed now. Book a new session whenever you need to talk again.',
+            '<button class="btn sm" data-act="nav" data-v="counselors">Book a session</button>'
+        );
+    }
+
+    if (info.state === 'hold' || (info.state === 'busy' && info.busy === 'in')) {
+        return pausedCard(cname);
+    }
+
+    if (info.state === 'locked' || info.state === 'busy') {
         return `<div class="wait" role="status">${clockIcon}<div><b>${escapeHtml(cname)} is not available right now.</b>Your session: <span class="when">${escapeHtml(when)}</span><span class="small">You can chat again when the counselor replies, or at the session time.</span></div></div>`;
     }
 

@@ -5714,3 +5714,25 @@ html.dark .wait .small,html.dark .sessinfo{color:#a9b6d1}
 html.dark .bznote{background:rgba(255,170,60,.14);color:#ffd29a;border-color:rgba(255,170,60,.3)}
 html.dark .btn.busybtn{background:rgba(255,170,60,.16)!important;color:#ffd29a!important;border:1px solid rgba(255,170,60,.35)!important}
 html.dark .tobottom{background:rgba(22,34,64,.9);border-color:rgba(255,255,255,.15);color:#c9dbff}
+
+/* ===================== Session buttons (Busy / Unbusy / Completed) and glass cards ===================== */
+.chead.insess{display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:12px;row-gap:8px}
+.chead.insess .sbtns{grid-column:1 / span 3;grid-row:2;display:flex;gap:8px;flex-wrap:wrap}
+.chead.insess .sbtns .btn{min-height:0;padding:5px 14px;font-size:12.5px}
+.btn.unbusybtn{background:#e6f0ff;color:#285aba;border:1px solid #c9dcfb}
+.btn.donebtn{background:#285aba;color:#fff;border:1px solid #285aba}
+html.dark .btn.unbusybtn{background:rgba(88,152,216,.16)!important;color:#9cc3ff!important;border:1px solid rgba(156,195,255,.3)!important}
+.gcard{margin:14px auto 4px;max-width:520px;text-align:center;padding:18px 18px 16px;border-radius:20px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.95);box-shadow:0 14px 32px -16px rgba(40,90,186,.45),inset 0 1px 0 #fff;-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);color:#1b3d7a;font-size:13.5px;line-height:1.55}
+.gcard .gic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;margin:0 auto 8px;background:#e6f0ff}
+.gcard.done .gic{background:#e4f7ec}
+.gcard b{display:block;font-size:15.5px;color:#102850;margin-bottom:4px}
+.gcard p{margin:0}
+.gcard .gsm{display:block;margin-top:8px;font-size:12px;color:#5b6b82}
+.gcard .btn{margin-top:12px}
+html.dark .gcard{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14);color:#dce8ff;box-shadow:0 14px 32px -16px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12)}
+html.dark .gcard b{color:#fff}
+html.dark .gcard .gsm{color:#a9b6d1}
+html.dark .gcard .gic{background:rgba(88,152,216,.2)}
+html.dark .gcard.done .gic{background:rgba(60,190,120,.18)}
+html.dark .gcard .gic svg path{stroke:#9cc3ff}
+html.dark .gcard.done .gic svg path{stroke:#6fe0a0}

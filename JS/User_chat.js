@@ -25,7 +25,15 @@ views.cchat = function () {
 
     const su = findUser(sid);
     const info = (db.chatInfo || {})[sid] || { state: 'none' };
-    const canBusy = (info.state === 'one' || info.state === 'open') && !info.started;
+    const live = ['one', 'locked', 'open', 'hold', 'busy'].indexOf(info.state) > -1;
+    const cname = u.name || 'The counselor';
+    const sbtns = live
+        ? `<div class="sbtns">${
+              info.state === 'busy'
+                  ? `<button class="btn sm unbusybtn" data-act="unbusy" data-id="${sid}">Unbusy</button>`
+                  : `<button class="btn sm busybtn" data-act="busy" data-id="${sid}">Busy</button>`
+          }${info.started ? `<button class="btn sm donebtn" data-act="askdone" data-id="${info.appt}">Completed</button>` : ''}</div>`
+        : '';
 
     setTimeout(() => markSeen(sid, 'counselor'), 0);
 
@@ -42,7 +50,7 @@ views.cchat = function () {
                 .join('')}
         </div>
         <div class="card">
-            <div class="chead${canBusy ? ' withbusy' : ''}">
+            <div class="chead${live ? ' insess' : ''}">
                 <span class="chav">
                     ${escapeHtml((su ? su.username : '?').slice(0, 2).toUpperCase())}
                 </span>
@@ -54,14 +62,25 @@ ${
                     ${buttonIcon('flag')}Report
                 </button>`
                 }
-${canBusy ? `<button class="btn sm busybtn" data-act="busy" data-id="${sid}">Busy</button>` : ''}
+${sbtns}
             </div>${info.date ? `<p class="sessinfo">Session: ${escapeHtml(sessionText(info.date, info.time))}</p>` : ''}${msgs(thread(sid, u.id))}
 ${
                 info.state === 'reported'
                     ? `<div class="clock" role="status">${icon('lock', '#c4343a')}<span>This chat is locked because a report was made. You can no longer send messages here.</span></div>`
                     : info.state === 'none' || info.state === 'pending'
                       ? `<div class="wait" role="status">${icon('clock', '#285ABA')}<div><b>No confirmed session with this user right now.</b><span class="small">You can chat during a confirmed booking, until you mark it completed.</span></div></div>`
-                      : `<form data-form="creply" class="row sendrow">
+                      : info.state === 'completed'
+                        ? glassCard(
+                              'check',
+                              'Session completed',
+                              'Thank you for your time, care and mental support today. Listening the way you do can change the course of someone&#39;s week. Take a moment to rest too, you deserve it.',
+                              'This chat is closed until the user books and you confirm a new session.'
+                          )
+                        : info.state === 'busy' && info.busy === 'in'
+                          ? pausedCard(cname)
+                          : info.state === 'busy'
+                            ? `<div class="wait" role="status">${icon('clock', '#285ABA')}<div><b>You set Busy.</b>The user waits until you press Unbusy and write, or until the session time.<span class="small">Session: <span class="when">${escapeHtml(sessionText(info.date, info.time))}</span></span></div></div>`
+                            : `${info.state === 'hold' ? pausedCard(cname) : ''}<form data-form="creply" class="row sendrow">
                 <input class="in" name="text" placeholder="Reply" aria-label="Reply" autocomplete="off" required>
                 <button class="sendbtn" type="submit" aria-label="Send">${PLANE}</button>
             </form>`
@@ -103,7 +122,26 @@ forms.creply = function (d) {
 
 actions.busy = function (id) {
     apiAction('POST', '/api/chats/busy', { sid: id }, () => {
-        toast('Busy set. The user waits until the session time.');
+        toast('Busy set. The chat is paused for both of you.');
         render();
     });
+};
+
+actions.unbusy = function (id) {
+    apiAction('POST', '/api/chats/unbusy', { sid: id }, () => {
+        toast('You can write again. The user opens when you send a message.');
+        render();
+    });
+};
+
+actions.askdone = function (id) {
+    state.modal = {
+        title: 'Mark this session completed?',
+        body: '<p>The chat will close for both of you until the user books a new session and you confirm it.</p>',
+        actions: [
+            { label: 'Cancel', act: 'closemodal', cls: 'sec' },
+            { label: 'Completed', act: 'complete', id }
+        ]
+    };
+    render();
 };

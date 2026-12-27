@@ -176,6 +176,14 @@ api.add("POST", "/api/chats", "student", ({ body, user }) => {
         check.fail(403, "This chat is locked because a report was made.");
     }
 
+    if (chat.state === "completed") {
+        check.fail(403, "This session is complete. Book a new session to chat again.");
+    }
+
+    if ((chat.state === "busy" && chat.busy === "in") || chat.state === "hold") {
+        check.fail(403, "The counselor is unavailable right now. The chat opens again when they write to you.");
+    }
+
     if (chat.state === "none") {
         check.fail(403, "You can chat after you book a session with this counselor.");
     }
@@ -184,7 +192,7 @@ api.add("POST", "/api/chats", "student", ({ body, user }) => {
         check.fail(403, "You can chat once the counselor confirms your booking.");
     }
 
-    if (chat.state === "locked") {
+    if (chat.state === "locked" || chat.state === "busy") {
         check.fail(403, "The counselor is not available right now. You can write again when they reply, or at the session time.");
     }
 

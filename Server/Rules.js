@@ -118,6 +118,8 @@ const chatBooking = (sid, cid) =>
         .sort((a, b) => sessionStart(a) - sessionStart(b))[0] || null;
 
 // state: reported | none | pending | one (user may send 1) | locked (user waits) | open
+// state: reported | none | pending | completed | busy (both blocked)
+//        | one (user may send 1) | locked / hold (user waits for the counselor) | open
 const chatStatus = (sid, cid) => {
     if (chatLocked(sid, cid)) {
         return { state: "reported" };
@@ -126,22 +128,36 @@ const chatStatus = (sid, cid) => {
     const appt = chatBooking(sid, cid);
 
     if (!appt) {
-        const pending = store
-            .data()
-            .appts.find((a) => a.sid === sid && a.cid === cid && a.status === "pending");
+        const mine = store.data().appts.filter((a) => a.sid === sid && a.cid === cid);
+        const pending = mine.find((a) => a.status === "pending");
 
-        return pending ? { state: "pending", date: pending.date, time: pending.time } : { state: "none" };
+        if (pending) {
+            return { state: "pending", date: pending.date, time: pending.time };
+        }
+
+        const last = mine[mine.length - 1];
+
+        return last && last.status === "completed" ? { state: "completed", date: last.date, time: last.time } : { state: "none" };
     }
 
     const started = Date.now() >= sessionStart(appt);
 
-    return {
-        state: started ? "open" : appt.chatState || "one",
-        started,
-        appt,
-        date: appt.date,
-        time: appt.time
-    };
+    // A Busy set before the session ends when the session starts
+    if (appt.busy === "pre" && started) {
+        appt.busy = "";
+    }
+
+    let state;
+
+    if (appt.busy) {
+        state = "busy";
+    } else if (started) {
+        state = appt.hold ? "hold" : "open";
+    } else {
+        state = appt.chatState || "one";
+    }
+
+    return { state, started, busy: appt.busy || "", appt, date: appt.date, time: appt.time };
 };
 
 /* ===================== Account history, suspensions and removals ===================== */

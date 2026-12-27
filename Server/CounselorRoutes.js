@@ -109,23 +109,46 @@ api.add("POST", "/api/appointments/:id/complete", "counselor", ({ params, user }
     return {};
 });
 
-// Busy: before the session, the user waits until the session time (only the counselor sees the note)
+// Busy: the chat is blocked on both sides until the counselor presses Unbusy and writes.
+// Before the session it also ends at the session time.
 api.add("POST", "/api/chats/busy", "counselor", ({ body, user }) => {
     const sid = check.id(body.sid);
     const chat = rules.chatStatus(sid, user.id);
 
-    if (!chat.appt || chat.started || chat.state === "reported") {
-        check.fail(400, "Busy works only before a confirmed session starts.");
+    if (!chat.appt || chat.state === "reported" || chat.state === "busy") {
+        check.fail(400, "Busy works only during a confirmed booking.");
     }
 
-    chat.appt.chatState = "locked";
-    store.data().chats.push({
-        id: store.nextId(),
-        thread: `${sid}-${user.id}`,
-        from: "note",
-        text: "Busy set · user waits till session hour",
-        t: Date.now()
-    });
+    chat.appt.busy = chat.started ? "in" : "pre";
+
+    if (!chat.started) {
+        chat.appt.chatState = "locked";
+        store.data().chats.push({
+            id: store.nextId(),
+            thread: `${sid}-${user.id}`,
+            from: "note",
+            text: "Busy set · user waits till session hour",
+            t: Date.now()
+        });
+    }
+
+    return {};
+});
+
+// Unbusy: the counselor can write again. The user opens when the counselor sends a message.
+api.add("POST", "/api/chats/unbusy", "counselor", ({ body, user }) => {
+    const sid = check.id(body.sid);
+    const chat = rules.chatStatus(sid, user.id);
+
+    if (!chat.appt || chat.state !== "busy") {
+        check.fail(400, "This chat is not set to Busy.");
+    }
+
+    chat.appt.busy = "";
+
+    if (chat.started) {
+        chat.appt.hold = true;
+    }
 
     return {};
 });
@@ -153,14 +176,20 @@ api.add("POST", "/api/replies", "counselor", ({ body, user }) => {
         check.fail(403, "This chat is locked because a report was made.");
     }
 
-    if (chat.state === "none" || chat.state === "pending") {
+    if (chat.state === "none" || chat.state === "pending" || chat.state === "completed") {
         check.fail(403, "You can chat with this user only during a confirmed booking.");
     }
 
-    // A reply before the session opens the chat for the user
+    if (chat.state === "busy") {
+        check.fail(403, "Press Unbusy first to write again.");
+    }
+
+    // A reply opens the chat for the user again
     if (!chat.started) {
         chat.appt.chatState = "open";
     }
+
+    chat.appt.hold = false;
 
     store.data().chats.push({
         id: store.nextId(),

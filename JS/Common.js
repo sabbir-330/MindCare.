@@ -857,6 +857,30 @@ function msgs(list) {
         </div>`;
 }
 
+const GC_PAUSE = 'M10 9v6M14 9v6M12 21a9 9 0 100-18 9 9 0 000 18z';
+
+function glassCard(kind, title, text, small, extra) {
+    const path = kind === 'pause' ? GC_PAUSE : kind === 'heart' ? ICONS.heart : BUTTON_ICONS.check;
+    const color = kind === 'pause' ? '#285ABA' : '#2E9E62';
+
+    return `<div class="gcard${kind === 'pause' ? '' : ' done'}" role="status">
+            <div class="gic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg></div>
+            <b>${title}</b>
+            <p>${text}</p>
+            ${small ? `<span class="gsm">${small}</span>` : ''}${extra || ''}
+        </div>`;
+}
+
+// Same card for both sides when the counselor is Busy during the session
+function pausedCard(cname) {
+    return glassCard(
+        'pause',
+        `Sorry, ${escapeHtml(cname)} is unavailable right now.`,
+        'Your session is paused for a little while. We apologise for the wait.',
+        'The chat will open again as soon as the counselor writes to you.'
+    );
+}
+
 function sessionText(date, time) {
     const d = new Date(`${date}T00:00:00`);
     const day = isNaN(d) ? date : d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
@@ -1171,6 +1195,8 @@ const BUSY_TEXT = [
     [/\/api\/appointments\/\d+\/decline/, 'Declining', 'Declined'],
     [/\/api\/appointments\/\d+\/cancel/, 'Cancelling', 'Cancelled'],
     [/\/api\/appointments\/\d+\/complete/, 'Saving', 'Completed'],
+    [/\/api\/chats\/busy/, 'Saving', 'Busy set'],
+    [/\/api\/chats\/unbusy/, 'Saving', 'Unbusy'],
     [/\/api\/appointments/, 'Booking your session', 'Request sent'],
     [/\/api\/password/, 'Updating password', 'Password updated'],
     [/\/api\/resources/, 'Saving', 'Done'],
@@ -1541,6 +1567,7 @@ actions.decline = function (id) {
 };
 
 actions.complete = function (id) {
+    state.modal = null;
     apiAction('POST', `/api/appointments/${id}/complete`, undefined, () => {
         toast('Marked complete');
         render();
