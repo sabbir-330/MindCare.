@@ -134,6 +134,20 @@ const siteFacts = () => {
                 );
             }
 
+            const c = d.contact || {};
+            const ways = [
+                c.phone ? `phone ${c.phone}` : "",
+                c.whatsapp ? `WhatsApp ${c.whatsapp}` : "",
+                c.email ? `email ${c.email}` : "",
+                c.telegram ? `Telegram ${c.telegram}` : ""
+            ].filter(Boolean);
+
+            if (ways.length) {
+                parts.push(
+                    `Contact details shown on the site (share them when visitors ask how to reach Sabbir, his number or contact): ${ways.join(", ")}.`
+                );
+            }
+
             if (items.length) {
                 parts.push(
                     `Latest updates from the site, newest first (when asked for latest updates or news, summarise the newest 3 to 4 with their dates): ${items.join(" | ")}`
