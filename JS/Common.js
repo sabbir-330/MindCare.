@@ -1408,7 +1408,7 @@ function apiForm(method, url, body, done) {
 
 const actions = {};
 
-/* ----- Soft "bubble pop" sound on every button tap, can be turned off ----- */
+/* ----- Soft tap sound on every button, can be turned off ----- */
 
 const SOUND_KEY = 'mindcare_sound';
 let AUDIO = null;
@@ -1453,14 +1453,14 @@ function playTap() {
         const gain = AUDIO.createGain();
 
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(420, t);
-        osc.frequency.exponentialRampToValueAtTime(1100, t + 0.07);
+        osc.frequency.setValueAtTime(1250, t);
+        osc.frequency.exponentialRampToValueAtTime(900, t + 0.09);
         gain.gain.setValueAtTime(0.0001, t);
-        gain.gain.exponentialRampToValueAtTime(0.06, t + 0.004);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+        gain.gain.exponentialRampToValueAtTime(0.12, t + 0.004);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
         osc.connect(gain).connect(AUDIO.destination);
         osc.start(t);
-        osc.stop(t + 0.09);
+        osc.stop(t + 0.11);
     } catch (e) {}
 }
 
