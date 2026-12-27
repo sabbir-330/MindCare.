@@ -1505,8 +1505,25 @@ const SOUND_BUTTONS = [
 ].join(', ');
 const QUIET_VIEWS = ['helpline', 'crisis', 'alerts', 'reports'];
 
+// Moving between pages (bottom bar, side menu, back) always sounds, on every page
+const NAV_BUTTONS = '.bi, .nav, .backl';
+
 function wantsSound(el) {
-    if (!el || el.disabled || QUIET_VIEWS.indexOf(state.view) > -1) {
+    if (!el || el.disabled) {
+        return false;
+    }
+
+    if (el.matches(NAV_BUTTONS)) {
+        return true;
+    }
+
+    // Buttons inside a page that open another page (Set availability, quick action cards),
+    // but not the top bar
+    if (el.matches('[data-act="nav"], [data-act="back"]') && !el.closest('header, .topnav')) {
+        return true;
+    }
+
+    if (QUIET_VIEWS.indexOf(state.view) > -1) {
         return false;
     }
 
