@@ -97,18 +97,42 @@ const serveFile = (req, res, url) => {
     });
 };
 
-const start = (done) => {
+// Open the port first so the host sees the app quickly, then load the data.
+// If the database is slow or down, keep trying instead of stopping the server.
+let READY = false;
+
+const loadData = (done, tries) => {
     store
         .load()
         .then((text) => {
+            READY = true;
             console.log(`Data ${text}`);
-            listen(done);
+
+            if (done) {
+                done();
+            }
         })
         .catch((e) => {
             console.log(`Could not open the data: ${e.message}`);
             console.log("Check mongoUri, mongoDbName and Network Access in MongoDB Atlas, or empty mongoUri to use the Storage folder");
-            process.exit(1);
+            console.log(`Trying again in 10 seconds (try ${tries + 1})`);
+            setTimeout(() => loadData(done, tries + 1), 10000);
         });
+};
+
+const start = (done) => {
+    listen((other) => {
+        if (other) {
+            // Another MindCare server already runs on this port
+            if (done) {
+                done();
+            }
+
+            return;
+        }
+
+        loadData(done, 0);
+    });
 };
 
 const listen = (done) => {
@@ -126,6 +150,12 @@ const listen = (done) => {
 
                 if (url === "/api/portfolio-chat") {
             portfolioChat.handle(req, res);
+            return;
+        }
+
+        if (url.startsWith("/api/") && !READY) {
+            res.writeHead(503, { "Content-Type": "application/json", "Retry-After": "5" });
+            res.end(JSON.stringify({ error: "MindCare is starting. Please try again in a few seconds." }));
             return;
         }
 
@@ -147,7 +177,7 @@ const listen = (done) => {
             console.log(`Port ${PORT} is already in use, using the server that is already running`);
 
             if (done) {
-                done();
+                done(true);
             }
 
             return;
@@ -156,7 +186,8 @@ const listen = (done) => {
         throw err;
     });
 
-    server.listen(PORT, () => {
+    // 0.0.0.0 on a host like Render, so its port check finds the app
+    server.listen(PORT, process.env.RENDER ? "0.0.0.0" : undefined, () => {
         console.log(`Server running at http://localhost:${PORT}`);
         console.log(`MindMate AI: ${mindmate.provider()}`);
         console.log(`Email codes: ${mail.status()}`);
@@ -168,6 +199,11 @@ const listen = (done) => {
 };
 
 const stop = () => {
+    // Data never loaded: nothing to save, and saving would overwrite the database
+    if (!READY) {
+        process.exit(0);
+    }
+
     store
         .finish()
         .catch((e) => {
