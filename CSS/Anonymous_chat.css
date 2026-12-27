@@ -274,3 +274,16 @@
 .mm-send svg {
     margin-left: 2px;
 }
+
+/* Phones: no "Want a real person?" card, taller chat box */
+@media (max-width: 640px) {
+    .mm-human,
+    .mm-side {
+        display: none;
+    }
+
+    .mm-chat {
+        height: calc(100dvh - 190px);
+        min-height: 520px;
+    }
+}
