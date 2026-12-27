@@ -1489,7 +1489,7 @@ function playTap() {
 
 // Sound only on the main buttons, so it stays pleasant and never gets tiring:
 // bottom bar and side menu, back buttons, Log in / Create account, and main actions
-// (Book, Send, Save, Confirm). Not on the top bar buttons.
+// (Book, Send, Save, Confirm). On the top bar only day/night and back.
 // Never on crisis, help or report screens.
 const SOUND_BUTTONS = [
     '.bi',
@@ -1506,7 +1506,8 @@ const SOUND_BUTTONS = [
 const QUIET_VIEWS = ['helpline', 'crisis', 'alerts', 'reports'];
 
 // Moving between pages (bottom bar, side menu, back) always sounds, on every page
-const NAV_BUTTONS = '.bi, .nav, .backl';
+// plus the top bar's day/night switch and back button
+const NAV_BUTTONS = '.bi, .nav, .backl, .backpro, [data-act="dark"]';
 
 function wantsSound(el) {
     if (!el || el.disabled) {
