@@ -28,7 +28,7 @@ function counselorDetail(c) {
                 </span>
                 <div>
                     <h3 style="margin:0 0 4px">${escapeHtml(c.name)}</h3>
-                    <span class="chip">${c.status}</span> <span class="chip gray">${escapeHtml(c.spec)}</span>
+                    <div class="chips"><span class="chip">${c.status}</span><span class="chip gray">${escapeHtml(c.spec)}</span></div>
                 </div>
             </div>` +
         `<div class="kv">

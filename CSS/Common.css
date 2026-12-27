@@ -5736,3 +5736,20 @@ html.dark .gcard .gic{background:rgba(88,152,216,.2)}
 html.dark .gcard.done .gic{background:rgba(60,190,120,.18)}
 html.dark .gcard .gic svg path{stroke:#9cc3ff}
 html.dark .gcard.done .gic svg path{stroke:#6fe0a0}
+
+/* Chips never touch: a row of chips keeps a gap, also when it wraps to a new line */
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.chip {
+    margin-top: 2px;
+    margin-bottom: 2px;
+}
+
+.chips .chip {
+    margin: 0;
+}
