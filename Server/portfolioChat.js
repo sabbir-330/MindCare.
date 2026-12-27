@@ -106,7 +106,53 @@ const toMessages = (body) => {
     return messages;
 };
 
-const askClaude = (messages) =>
+// Latest updates and academics come live from the portfolio's data.json,
+// so new items on the site are known to the chat without changing this file.
+const SITE_DATA = "https://sabbir-330.github.io/data.json";
+const SITE_TTL = 10 * 60 * 1000;
+let site = { text: "", at: 0 };
+
+const siteFacts = () => {
+    if (Date.now() - site.at < SITE_TTL) {
+        return Promise.resolve(site.text);
+    }
+
+    return fetch(SITE_DATA, { signal: AbortSignal.timeout(5000) })
+        .then((r) => r.json())
+        .then((d) => {
+            const a = d.academics || {};
+            const items = ((d.news && d.news.items) || [])
+                .slice()
+                .sort((x, y) => String(y.date).localeCompare(String(x.date)))
+                .slice(0, 12)
+                .map((n) => `${n.date} [${n.badge}] ${n.title}: ${n.text}${n.meta ? ` (${n.meta})` : ""}`);
+            const parts = [];
+
+            if (a.university) {
+                parts.push(
+                    `Current academics from the site (use these if they differ from above): ${a.degree} at ${a.university}, trimester ${a.currentTrimester} of ${a.totalTrimesters}, latest CGPA ${a.latestCgpa}, overall CGPA ${a.overallCgpa}, expected graduation ${a.expectedGraduation}.`
+                );
+            }
+
+            if (items.length) {
+                parts.push(
+                    `Latest updates from the site, newest first (when asked for latest updates or news, summarise the newest 3 to 4 with their dates): ${items.join(" | ")}`
+                );
+            }
+
+            site = { text: parts.join(" "), at: Date.now() };
+
+            return site.text;
+        })
+        .catch((e) => {
+            console.log(`Portfolio data could not be read: ${e.message}`);
+            site.at = Date.now() - SITE_TTL + 60000;
+
+            return site.text;
+        });
+};
+
+const askClaude = (messages, extra) =>
     fetch("https://api.anthropic.com/v1/messages", {
         method: "POST",
         headers: {
@@ -116,8 +162,8 @@ const askClaude = (messages) =>
         },
         body: JSON.stringify({
             model: config.claudeModel,
-            max_tokens: 250,
-            system: SYSTEM_PROMPT,
+            max_tokens: 350,
+            system: extra ? `${SYSTEM_PROMPT} ${extra}` : SYSTEM_PROMPT,
             messages
         }),
         signal: AbortSignal.timeout(TIMEOUT)
@@ -156,14 +202,16 @@ const handle = (req, res) => {
                 return;
             }
 
-            return askClaude(toMessages(body)).then((answer) => {
-                if (!answer) {
-                    send(res, 502, { error: "No answer." });
-                    return;
-                }
+            return siteFacts()
+                .then((extra) => askClaude(toMessages(body), extra))
+                .then((answer) => {
+                    if (!answer) {
+                        send(res, 502, { error: "No answer." });
+                        return;
+                    }
 
-                send(res, 200, { answer });
-            });
+                    send(res, 200, { answer });
+                });
         })
         .catch((err) => {
             console.log(`Portfolio chat error: ${err.message}`);
