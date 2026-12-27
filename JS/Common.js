@@ -1465,16 +1465,15 @@ function playTap() {
 }
 
 // Sound only on the main buttons, so it stays pleasant and never gets tiring:
-// top bar and bottom bar glass buttons, back buttons, and main actions
-// (Log in, Book, Send, Save, Confirm). Never on crisis, help or report screens.
+// bottom bar and side menu, back buttons, Log in / Create account, and main actions
+// (Book, Send, Save, Confirm). Not on the top bar buttons.
+// Never on crisis, help or report screens.
 const SOUND_BUTTONS = [
-    '.ibtn',
-    '.avbtn',
-    '.burger',
     '.bi',
     '.nav',
     '.backl',
-    '.backpro',
+    '[data-act="tologin"]',
+    '[data-act="toreg"]',
     '.sendbtn',
     '.mm-send',
     '[data-act="book"]',
