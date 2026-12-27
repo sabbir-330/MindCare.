@@ -150,7 +150,7 @@ const siteFacts = () => {
 
             if (items.length) {
                 parts.push(
-                    `Latest updates from the site, newest first (when asked for latest updates or news, summarise the newest 3 to 4 with their dates): ${items.join(" | ")}`
+                    `Latest updates from the site, newest first (when asked for latest updates or news, tell only the newest 2 with their dates, then say the rest are in the Latest Updates section of the site): ${items.join(" | ")}`
                 );
             }
 
