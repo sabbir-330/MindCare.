@@ -1464,12 +1464,45 @@ function playTap() {
     } catch (e) {}
 }
 
+// Sound only on the main buttons, so it stays pleasant and never gets tiring:
+// top bar and bottom bar glass buttons, back buttons, and main actions
+// (Log in, Book, Send, Save, Confirm). Never on crisis, help or report screens.
+const SOUND_BUTTONS = [
+    '.ibtn',
+    '.avbtn',
+    '.burger',
+    '.bi',
+    '.nav',
+    '.backl',
+    '.backpro',
+    '.sendbtn',
+    '.mm-send',
+    '[data-act="book"]',
+    'form button[type="submit"]',
+    '.mod .btn:not(.sec)'
+].join(', ');
+const QUIET_VIEWS = ['helpline', 'crisis', 'alerts', 'reports'];
+
+function wantsSound(el) {
+    if (!el || el.disabled || QUIET_VIEWS.indexOf(state.view) > -1) {
+        return false;
+    }
+
+    const form = el.closest('form');
+
+    if (form && /report/i.test(form.dataset.form || '')) {
+        return false;
+    }
+
+    return /report/i.test(el.dataset.act || '') ? false : el.matches(SOUND_BUTTONS);
+}
+
 document.addEventListener(
     'pointerdown',
     (e) => {
-        const el = e.target && e.target.closest ? e.target.closest('button, [data-act], .btn, [role="button"]') : null;
+        const el = e.target && e.target.closest ? e.target.closest('button') : null;
 
-        if (el && !el.disabled) {
+        if (wantsSound(el)) {
             playTap();
         }
     },
