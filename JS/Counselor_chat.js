@@ -21,6 +21,11 @@ views.chat = function () {
     state.p.cid = cid;
     state.role_view = 'student';
 
+    const info = (db.chatInfo || {})[cid] || { state: 'none' };
+    const cname = (findUser(cid) || {}).name || 'The counselor';
+
+    setTimeout(() => markSeen(cid, 'student'), 0);
+
     return `<h1>Counselor chat</h1>
         <div class="row" style="margin-bottom:12px">
             ${cs
@@ -45,15 +50,9 @@ ${
                 </button>`
                 }
             </div>
+            ${info.date ? `<p class="sessinfo">Session: ${escapeHtml(sessionText(info.date, info.time))}</p>` : ''}
             ${msgs(thread(u.id, cid))}
-${
-                (db.locks || []).indexOf(cid) > -1
-                    ? `<div class="clock" role="status">${icon('lock', '#c4343a')}<span>This chat is locked because a report was made. You can no longer send messages here.</span></div>`
-                    : `<form data-form="send" class="row" style="flex-wrap:nowrap;margin-top:12px">
-                <input class="in" name="text" placeholder="Type a message" aria-label="Message" autocomplete="off" required>
-                <button class="btn" type="submit">Send</button>
-            </form>`
-            }
+            ${userChatBottom(info, cname, cid)}
             <p class="small" style="margin-top:8px">Only you and this counselor can see this chat.</p>
         </div>`;
 };
@@ -111,3 +110,30 @@ forms.creport = function (d) {
         render();
     });
 };
+
+// What the user sees under the messages, depending on the booking
+function userChatBottom(info, cname, cid) {
+    const when = info.date ? sessionText(info.date, info.time) : '';
+    const clockIcon = icon('clock', '#285ABA');
+
+    if (info.state === 'reported') {
+        return `<div class="clock" role="status">${icon('lock', '#c4343a')}<span>This chat is locked because a report was made. You can no longer send messages here.</span></div>`;
+    }
+
+    if (info.state === 'none') {
+        return `<div class="wait" role="status">${clockIcon}<div><b>Book a session to chat with ${escapeHtml(cname)}.</b><span class="small">You can message a counselor only during a confirmed booking.</span><button class="btn sm" data-act="nav" data-v="counselors" style="margin-top:10px">Book a session</button></div></div>`;
+    }
+
+    if (info.state === 'pending') {
+        return `<div class="wait" role="status">${clockIcon}<div><b>Waiting for ${escapeHtml(cname)} to confirm your booking.</b>Requested: <span class="when">${escapeHtml(when)}</span><span class="small">You can chat once the booking is confirmed.</span></div></div>`;
+    }
+
+    if (info.state === 'locked') {
+        return `<div class="wait" role="status">${clockIcon}<div><b>${escapeHtml(cname)} is not available right now.</b>Your session: <span class="when">${escapeHtml(when)}</span><span class="small">You can chat again when the counselor replies, or at the session time.</span></div></div>`;
+    }
+
+    return `<form data-form="send" class="row sendrow">
+                <input class="in" name="text" placeholder="Type a message" aria-label="Message" autocomplete="off" required>
+                <button class="sendbtn" type="submit" aria-label="Send">${PLANE}</button>
+            </form>`;
+}

@@ -270,3 +270,7 @@
         flex: none;
     }
 }
+
+.mm-send svg {
+    margin-left: 2px;
+}

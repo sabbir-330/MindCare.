@@ -308,6 +308,23 @@ api.add("PUT", "/api/password", "any", ({ body, user }) => {
     return {};
 });
 
+// The chat with this person was opened: their messages are now seen
+api.add("PUT", "/api/chats/seen", "any", ({ body, user }) => {
+    const other = check.id(body.id);
+    const thread = user.role === "student" ? `${user.id}-${other}` : `${other}-${user.id}`;
+    const mine = user.role === "student" ? "student" : "counselor";
+    const now = Date.now();
+
+    store.data().chats.forEach((m) => {
+        if (m.thread === thread && m.from !== mine && m.from !== "note" && !m.seenAt) {
+            m.deliveredAt = m.deliveredAt || now;
+            m.seenAt = now;
+        }
+    });
+
+    return {};
+});
+
 api.add("PUT", "/api/notifications/read", "any", ({ user }) => {
     store.data().notifs.forEach((n) => {
         if (n.uid === user.id) {

@@ -170,17 +170,39 @@ api.add("POST", "/api/chats", "student", ({ body, user }) => {
         check.fail(400, "That counselor is not available.");
     }
 
-    if (rules.chatLocked(user.id, cid)) {
+    const chat = rules.chatStatus(user.id, cid);
+
+    if (chat.state === "reported") {
         check.fail(403, "This chat is locked because a report was made.");
     }
+
+    if (chat.state === "none") {
+        check.fail(403, "You can chat after you book a session with this counselor.");
+    }
+
+    if (chat.state === "pending") {
+        check.fail(403, "You can chat once the counselor confirms your booking.");
+    }
+
+    if (chat.state === "locked") {
+        check.fail(403, "The counselor is not available right now. You can write again when they reply, or at the session time.");
+    }
+
+    // Before the session the user can send one message, then waits for a reply
+    const early = chat.state === "one";
 
     store.data().chats.push({
         id: store.nextId(),
         thread: `${user.id}-${cid}`,
         from: "student",
         text,
-        t: Date.now()
+        t: Date.now(),
+        early
     });
+
+    if (early) {
+        chat.appt.chatState = "locked";
+    }
     store.notify(cid, `New message from ${user.username}`);
 
     return { crisis: rules.crisisCheck(text, user.id, cid) };

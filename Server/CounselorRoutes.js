@@ -109,6 +109,27 @@ api.add("POST", "/api/appointments/:id/complete", "counselor", ({ params, user }
     return {};
 });
 
+// Busy: before the session, the user waits until the session time (only the counselor sees the note)
+api.add("POST", "/api/chats/busy", "counselor", ({ body, user }) => {
+    const sid = check.id(body.sid);
+    const chat = rules.chatStatus(sid, user.id);
+
+    if (!chat.appt || chat.started || chat.state === "reported") {
+        check.fail(400, "Busy works only before a confirmed session starts.");
+    }
+
+    chat.appt.chatState = "locked";
+    store.data().chats.push({
+        id: store.nextId(),
+        thread: `${sid}-${user.id}`,
+        from: "note",
+        text: "Busy set · user waits till session hour",
+        t: Date.now()
+    });
+
+    return {};
+});
+
 api.add("PUT", "/api/appointments/:id/notes", "counselor", ({ params, body, user }) => {
     const appt = myAppointment(params, user);
 
@@ -126,8 +147,19 @@ api.add("POST", "/api/replies", "counselor", ({ body, user }) => {
         check.fail(400, "You can only reply to your own users.");
     }
 
-    if (rules.chatLocked(sid, user.id)) {
+    const chat = rules.chatStatus(sid, user.id);
+
+    if (chat.state === "reported") {
         check.fail(403, "This chat is locked because a report was made.");
+    }
+
+    if (chat.state === "none" || chat.state === "pending") {
+        check.fail(403, "You can chat with this user only during a confirmed booking.");
+    }
+
+    // A reply before the session opens the chat for the user
+    if (!chat.started) {
+        chat.appt.chatState = "open";
     }
 
     store.data().chats.push({
@@ -187,6 +219,7 @@ api.add("POST", "/api/reports", "counselor", ({ body, user }) => {
         reason,
         details,
         evidence: thread(uid, user.id)
+            .filter((m) => m.from !== "note")
             .slice(-5)
             .map((m) => ({ from: m.from, text: m.text })),
         status: "open",

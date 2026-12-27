@@ -92,6 +92,58 @@ const liftExpired = (user) => {
 
 
 
+/* ===================== Chat only with a confirmed booking ===================== */
+
+// Session start as a timestamp. Dates and times are Bangladesh time (UTC+6).
+const BD_OFFSET = 6 * 3600000;
+
+const sessionStart = (appt) => {
+    const d = String(appt.date || "").split("-").map(Number);
+    const t = /^(\d{1,2}):(\d{2}) (AM|PM)$/.exec(String(appt.time || ""));
+
+    if (d.length !== 3 || !t) {
+        return 0;
+    }
+
+    const hour = (Number(t[1]) % 12) + (t[3] === "PM" ? 12 : 0);
+
+    return Date.UTC(d[0], d[1] - 1, d[2], hour, Number(t[2])) - BD_OFFSET;
+};
+
+// The confirmed booking that opens the chat (the earliest one)
+const chatBooking = (sid, cid) =>
+    store
+        .data()
+        .appts.filter((a) => a.sid === sid && a.cid === cid && a.status === "confirmed")
+        .sort((a, b) => sessionStart(a) - sessionStart(b))[0] || null;
+
+// state: reported | none | pending | one (user may send 1) | locked (user waits) | open
+const chatStatus = (sid, cid) => {
+    if (chatLocked(sid, cid)) {
+        return { state: "reported" };
+    }
+
+    const appt = chatBooking(sid, cid);
+
+    if (!appt) {
+        const pending = store
+            .data()
+            .appts.find((a) => a.sid === sid && a.cid === cid && a.status === "pending");
+
+        return pending ? { state: "pending", date: pending.date, time: pending.time } : { state: "none" };
+    }
+
+    const started = Date.now() >= sessionStart(appt);
+
+    return {
+        state: started ? "open" : appt.chatState || "one",
+        started,
+        appt,
+        date: appt.date,
+        time: appt.time
+    };
+};
+
 /* ===================== Account history, suspensions and removals ===================== */
 
 const history = () => {
@@ -247,6 +299,7 @@ module.exports = {
     history,
     deletionsOf,
     chatLocked,
+    chatStatus,
     suspendUser,
     removeCounselor,
     removeStudent

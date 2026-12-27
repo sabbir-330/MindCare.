@@ -1,4 +1,5 @@
 const store = require("./Store");
+const rules = require("./Rules");
 
 const privateUser = (u) => {
     const copy = { ...u };
@@ -54,6 +55,7 @@ const emptyView = (db) => ({
     reports: [],
     history: [],
     locks: [],
+    chatInfo: {},
     resources: db.resources,
     settings: { helpline: db.settings.helpline, keywords: [] }
 });
@@ -67,7 +69,7 @@ const studentView = (db, user, out) => {
     out.checks = db.checks.filter(own);
     out.bookmarks = db.bookmarks.filter(own);
     out.aichat = db.aichat.filter(own);
-    out.chats = db.chats.filter((m) => m.thread.split("-")[0] === String(user.id));
+    out.chats = db.chats.filter((m) => m.thread.split("-")[0] === String(user.id) && m.from !== "note");
     out.appts.forEach((a) => {
         addUnique(
             out.users,
@@ -125,6 +127,38 @@ const adminView = (db, out) => {
     out.settings = { helpline: db.settings.helpline, keywords: db.settings.keywords.slice() };
 };
 
+// Mark messages to this person as delivered, and say what each chat allows right now
+const chatExtras = (user, out) => {
+    const now = Date.now();
+    const me = user.role;
+    const people = [];
+
+    out.chats.forEach((m) => {
+        const p = m.thread.split("-").map(Number);
+        const other = me === "student" ? p[1] : p[0];
+
+        if (m.from !== me && m.from !== "note" && !m.deliveredAt) {
+            m.deliveredAt = now;
+        }
+
+        if (people.indexOf(other) < 0) {
+            people.push(other);
+        }
+    });
+    out.appts.forEach((a) => {
+        const other = me === "student" ? a.cid : a.sid;
+
+        if (people.indexOf(other) < 0) {
+            people.push(other);
+        }
+    });
+    people.forEach((id) => {
+        const c = me === "student" ? rules.chatStatus(user.id, id) : rules.chatStatus(id, user.id);
+
+        out.chatInfo[id] = { state: c.state, started: !!c.started, date: c.date || "", time: c.time || "" };
+    });
+};
+
 const viewFor = (user) => {
     const db = store.data();
     const out = emptyView(db);
@@ -140,6 +174,7 @@ const viewFor = (user) => {
 
     out.users = [privateUser(user)].concat(out.users.filter((u) => u.id !== user.id));
     out.notifs = db.notifs.filter((n) => n.uid === user.id);
+    out.chatInfo = {};
     // People this account can no longer chat with because of a report
     db.reports.forEach((r) => {
         const other = r.by === user.id ? r.uid : r.uid === user.id ? r.by : null;
@@ -155,6 +190,10 @@ const viewFor = (user) => {
         counselorView(db, user, out);
     } else if (user.role === "admin") {
         adminView(db, out);
+    }
+
+    if (user.role === "student" || user.role === "counselor") {
+        chatExtras(user, out);
     }
 
     return out;

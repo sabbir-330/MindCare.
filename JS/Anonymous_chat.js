@@ -84,7 +84,7 @@ views.aichat = function () {
             <form data-form="aisend" class="mm-bar">
                 <input class="mm-in" name="text" placeholder="Write how you feel..." aria-label="Message" autocomplete="off" required>
                 <button class="mm-send" type="submit" aria-label="Send">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+                    ${PLANE}
                 </button>
             </form>` +
         `<p class="mm-note">MindMate is an AI friend, not a counselor. In an emergency call 999.</p></section>` +

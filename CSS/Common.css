@@ -5681,3 +5681,36 @@ html.dark .clock {
     background: rgba(229, 72, 77, 0.15);
     color: #ffb3b3;
 }
+
+/* ===================== Booking chat: ticks, wait card, Busy, send, jump to newest ===================== */
+.b .bm{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:4px;font-size:10.5px;opacity:.75}
+.b.me .bm{color:rgba(255,255,255,.85)}
+.b.th .bm{color:#5b6b82}
+.tk{display:inline-flex;align-items:center}
+.tk svg{display:block}
+.tk.seen svg path{stroke:#5fd0ff}
+.sessinfo{margin:-4px 0 10px;font-size:12.5px;color:#5b6b82}
+.wait{display:flex;gap:12px;align-items:flex-start;margin-top:12px;padding:12px 14px;border-radius:14px;background:#eef4ff;border:1px solid #d6e4fb;color:#1b3d7a}
+.wait b{display:block;font-size:14px;margin-bottom:2px}
+.wait .when{font-weight:800;color:#285aba}
+.wait .small{display:block;margin-top:4px;color:#5b6b82}
+.wait svg{flex:none;margin-top:2px}
+.bznote{align-self:center;margin:6px auto;font-size:11.5px;font-weight:700;color:#8a4b00;background:#fff4e5;border:1px solid #ffd9a8;border-radius:999px;padding:4px 12px;width:fit-content}
+.btn.busybtn{background:#fff4e5;color:#8a4b00;border:1px solid #ffd9a8}
+.chead.withbusy{display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:12px;row-gap:8px}
+.chead.withbusy .busybtn{grid-column:1 / span 2;grid-row:2;justify-self:start;min-height:0;padding:4px 12px;font-size:12px}
+.sendrow{flex-wrap:nowrap;margin-top:12px;align-items:center}
+.sendbtn{flex:none;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;background:#285aba;border:0;color:#fff;box-shadow:0 8px 18px -8px rgba(40,90,186,.7);cursor:pointer}
+.sendbtn svg{margin-left:2px}
+.sendbtn:focus-visible{outline:#285aba solid 3px;outline-offset:2px}
+.msgwrap{position:relative}
+.tobottom{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.95);background:rgba(255,255,255,.85);color:#285aba;display:grid;place-items:center;box-shadow:0 8px 20px -8px rgba(16,40,80,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);cursor:pointer;z-index:2}
+.tobottom[hidden],.tbn[hidden]{display:none}
+.tbn{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:999px;background:#285aba;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 4px}
+html.dark .b.th .bm{color:#a9b6d1}
+html.dark .wait{background:rgba(88,152,216,.12);border-color:rgba(255,255,255,.1);color:#dce8ff}
+html.dark .wait .when{color:#9cc3ff}
+html.dark .wait .small,html.dark .sessinfo{color:#a9b6d1}
+html.dark .bznote{background:rgba(255,170,60,.14);color:#ffd29a;border-color:rgba(255,170,60,.3)}
+html.dark .btn.busybtn{background:rgba(255,170,60,.16)!important;color:#ffd29a!important;border:1px solid rgba(255,170,60,.35)!important}
+html.dark .tobottom{background:rgba(22,34,64,.9);border-color:rgba(255,255,255,.15);color:#c9dbff}

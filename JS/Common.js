@@ -804,10 +804,172 @@ function applyDark() {
 
 const views = {};
 
+const TICK_ONE =
+    '<svg width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 5.5l3 3L11.5 1.5"/></svg>';
+const TICK_TWO =
+    '<svg width="19" height="10" viewBox="0 0 19 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 5.5l3 3L11.5 1.5"/><path d="M8.2 7.2l1.3 1.3L16.5 1.5"/></svg>';
+const PLANE =
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M3.4 20.4l17.45-7.48a1 1 0 000-1.84L3.4 3.6a.99.99 0 00-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .71.73 1.2 1.39.91z"/></svg>';
+
+function clockTime(t) {
+    return new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+}
+
+// One grey tick: sent. Two grey: delivered. Two blue: seen.
+// A first message before the session keeps one tick until the counselor replies.
+function tickOf(m, list, i) {
+    const answered = list.slice(i + 1).some((x) => x.from !== m.from && x.from !== 'note');
+
+    if (m.early && !answered) {
+        return `<span class="tk" title="Sent">${TICK_ONE}</span>`;
+    }
+
+    if (m.seenAt) {
+        return `<span class="tk seen" title="Seen">${TICK_TWO}</span>`;
+    }
+
+    return m.deliveredAt
+        ? `<span class="tk" title="Delivered">${TICK_TWO}</span>`
+        : `<span class="tk" title="Sent">${TICK_ONE}</span>`;
+}
+
 function msgs(list) {
-    return `<div class="msgs" aria-live="polite">
-            ${list.length ? list.map((m) => `<div class="b ${m.from === state.role_view ? 'me' : 'th'}">${escapeHtml(m.text)}</div>`).join('') : '<p class="muted">No messages yet. Say hello.</p>'}
+    const body = list.length
+        ? list
+              .map((m, i) => {
+                  if (m.from === 'note') {
+                      return `<div class="bznote">${escapeHtml(m.text)}</div>`;
+                  }
+
+                  const me = m.from === state.role_view;
+
+                  return `<div class="b ${me ? 'me' : 'th'}">${escapeHtml(m.text)}<div class="bm"><span>${clockTime(m.t)}</span>${me ? tickOf(m, list, i) : ''}</div></div>`;
+              })
+              .join('')
+        : '<p class="muted">No messages yet.</p>';
+
+    return `<div class="msgwrap">
+            <div class="msgs" aria-live="polite">${body}</div>
+            <button class="tobottom" type="button" data-act="tobottom" aria-label="Go to the newest message" hidden>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+                <span class="tbn" hidden></span>
+            </button>
         </div>`;
+}
+
+function sessionText(date, time) {
+    const d = new Date(`${date}T00:00:00`);
+    const day = isNaN(d) ? date : d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+
+    return `${day} at ${time}`;
+}
+
+/* ----- Keep the chat scrolled to the newest message, with a jump button when reading older ones ----- */
+
+let CHAT_SCROLL = null;
+
+function chatKey() {
+    return `${state.view}:${state.p.cid || state.p.sid || ''}`;
+}
+
+function saveChatScroll() {
+    const m = document.querySelector('.msgs');
+
+    if (!m) {
+        CHAT_SCROLL = null;
+
+        return;
+    }
+
+    const prev = CHAT_SCROLL && CHAT_SCROLL.key === chatKey() ? CHAT_SCROLL : null;
+
+    CHAT_SCROLL = {
+        key: chatKey(),
+        top: m.scrollTop,
+        atBottom: m.scrollHeight - m.scrollTop - m.clientHeight < 40,
+        count: m.querySelectorAll('.b, .bznote').length,
+        unread: prev ? prev.unread : 0
+    };
+}
+
+function showJump(m, unread) {
+    const btn = m.parentNode.querySelector('.tobottom');
+
+    if (!btn) {
+        return;
+    }
+
+    const far = m.scrollHeight - m.scrollTop - m.clientHeight >= 40;
+    const badge = btn.querySelector('.tbn');
+
+    btn.hidden = !far;
+    badge.hidden = !(far && unread > 0);
+    badge.textContent = unread > 9 ? '9+' : String(unread);
+}
+
+function restoreChatScroll() {
+    const m = document.querySelector('.msgs');
+
+    if (!m) {
+        return;
+    }
+
+    const count = m.querySelectorAll('.b, .bznote').length;
+    const prev = CHAT_SCROLL && CHAT_SCROLL.key === chatKey() ? CHAT_SCROLL : null;
+
+    if (!prev || prev.atBottom) {
+        m.scrollTop = m.scrollHeight;
+        CHAT_SCROLL = { key: chatKey(), top: m.scrollTop, atBottom: true, count, unread: 0 };
+        showJump(m, 0);
+
+        return;
+    }
+
+    m.scrollTop = prev.top;
+    prev.unread += Math.max(0, count - prev.count);
+    prev.count = count;
+    showJump(m, prev.unread);
+}
+
+document.addEventListener(
+    'scroll',
+    (e) => {
+        const m = e.target;
+
+        if (!m || !m.classList || !m.classList.contains('msgs')) {
+            return;
+        }
+
+        if (m.scrollHeight - m.scrollTop - m.clientHeight < 40 && CHAT_SCROLL) {
+            CHAT_SCROLL.unread = 0;
+        }
+
+        showJump(m, CHAT_SCROLL ? CHAT_SCROLL.unread : 0);
+    },
+    true
+);
+
+// Opening a chat marks the other person's messages as seen (quietly, no loading circle)
+let SEEN_BUSY = false;
+
+function markSeen(other, mineFrom) {
+    if (SEEN_BUSY || !other) {
+        return;
+    }
+
+    const thread = mineFrom === 'student' ? `${state.uid}-${other}` : `${other}-${state.uid}`;
+    const unseen = db.chats.some((m) => m.thread === thread && m.from !== mineFrom && m.from !== 'note' && !m.seenAt);
+
+    if (!unseen) {
+        return;
+    }
+
+    SEEN_BUSY = true;
+    api('PUT', '/api/chats/seen', { id: other })
+        .catch(() => {})
+        .then(() => {
+            SEEN_BUSY = false;
+        });
 }
 
 const PUBLIC_VIEWS = [
@@ -1219,6 +1381,19 @@ function apiForm(method, url, body, done) {
 
 const actions = {};
 
+actions.tobottom = function () {
+    const m = document.querySelector('.msgs');
+
+    if (m) {
+        m.scrollTo({ top: m.scrollHeight, behavior: 'smooth' });
+    }
+
+    if (CHAT_SCROLL) {
+        CHAT_SCROLL.unread = 0;
+    }
+};
+
+
 actions.nav = function (id, v) {
     go(v);
 };
@@ -1604,8 +1779,10 @@ document.addEventListener('scroll', updateTopnav, true);
     const r0 = render;
 
     render = function () {
+        saveChatScroll();
         r0.apply(null, arguments);
         updateTopnav();
+        restoreChatScroll();
     };
 })();
 

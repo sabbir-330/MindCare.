@@ -24,6 +24,10 @@ views.cchat = function () {
     state.p.sid = sid;
 
     const su = findUser(sid);
+    const info = (db.chatInfo || {})[sid] || { state: 'none' };
+    const canBusy = (info.state === 'one' || info.state === 'open') && !info.started;
+
+    setTimeout(() => markSeen(sid, 'counselor'), 0);
 
     return `<h1>Chat</h1>
         <div class="row" style="margin-bottom:12px">
@@ -38,7 +42,7 @@ views.cchat = function () {
                 .join('')}
         </div>
         <div class="card">
-            <div class="chead">
+            <div class="chead${canBusy ? ' withbusy' : ''}">
                 <span class="chav">
                     ${escapeHtml((su ? su.username : '?').slice(0, 2).toUpperCase())}
                 </span>
@@ -50,13 +54,16 @@ ${
                     ${buttonIcon('flag')}Report
                 </button>`
                 }
-            </div>${msgs(thread(sid, u.id))}
+${canBusy ? `<button class="btn sm busybtn" data-act="busy" data-id="${sid}">Busy</button>` : ''}
+            </div>${info.date ? `<p class="sessinfo">Session: ${escapeHtml(sessionText(info.date, info.time))}</p>` : ''}${msgs(thread(sid, u.id))}
 ${
-                (db.locks || []).indexOf(sid) > -1
+                info.state === 'reported'
                     ? `<div class="clock" role="status">${icon('lock', '#c4343a')}<span>This chat is locked because a report was made. You can no longer send messages here.</span></div>`
-                    : `<form data-form="creply" class="row" style="flex-wrap:nowrap;margin-top:12px">
+                    : info.state === 'none' || info.state === 'pending'
+                      ? `<div class="wait" role="status">${icon('clock', '#285ABA')}<div><b>No confirmed session with this user right now.</b><span class="small">You can chat during a confirmed booking, until you mark it completed.</span></div></div>`
+                      : `<form data-form="creply" class="row sendrow">
                 <input class="in" name="text" placeholder="Reply" aria-label="Reply" autocomplete="off" required>
-                <button class="btn" type="submit">Send</button>
+                <button class="sendbtn" type="submit" aria-label="Send">${PLANE}</button>
             </form>`
             }
         </div>`;
@@ -92,4 +99,11 @@ forms.creply = function (d) {
     }
 
     apiAction('POST', '/api/replies', { sid: state.p.sid, text: t });
+};
+
+actions.busy = function (id) {
+    apiAction('POST', '/api/chats/busy', { sid: id }, () => {
+        toast('Busy set. The user waits until the session time.');
+        render();
+    });
 };
