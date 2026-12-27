@@ -75,7 +75,8 @@ views.aichat = function () {
                         : ''
                 }
             </div>${
-                l.length < 4 && !state.p.wait
+                // Suggested topics only before the first message; they come back after Clear chat
+                !l.some((m) => m.from === 'user') && !state.p.wait
                     ? `<div class="mm-sug">
                         ${MM_TOPICS.map((t) => `<button class="mm-chip" data-act="aisuggest" data-v="${escapeHtml(t)}">${escapeHtml(t)}</button>`).join('')}
                     </div>`
