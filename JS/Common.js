@@ -471,6 +471,7 @@ function pubShell(c) {
                                 `<button class="dlink${on(x[0])}" data-act="nav" data-v="${x[0]}">${x[1]}</button>`
                         )
                         .join('')}
+                    <button class="dlink sndbtn" aria-pressed="${soundOn()}" data-act="sound">${soundLabel()}</button>
                     <div class="dcta"><button class="btn" data-act="tologin" data-v="user">Log in</button><button class="btn sec" data-act="toreg" data-v="user">Create account</button></div>
                 </aside>`
                 : ''
@@ -733,7 +734,7 @@ function shell(c) {
                         )
                         .join(
                             ''
-                        )}<button class="so" role="menuitem" data-act="logout">Sign out</button>
+                        )}<button class="sndbtn" role="menuitemcheckbox" aria-checked="${soundOn()}" data-act="sound">${soundLabel()}</button><button class="so" role="menuitem" data-act="logout">Sign out</button>
                 </div>`
                                 : ''
                         }
@@ -1406,6 +1407,89 @@ function apiForm(method, url, body, done) {
 }
 
 const actions = {};
+
+/* ----- Soft "bubble pop" sound on every button tap, can be turned off ----- */
+
+const SOUND_KEY = 'mindcare_sound';
+let AUDIO = null;
+
+function soundOn() {
+    try {
+        return localStorage.getItem(SOUND_KEY) !== 'off';
+    } catch (e) {
+        return true;
+    }
+}
+
+function soundLabel() {
+    const on = soundOn();
+    const path = on
+        ? 'M11 5L6 9H3v6h3l5 4V5zM15.5 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12'
+        : 'M11 5L6 9H3v6h3l5 4V5zM22 9l-6 6M16 9l6 6';
+
+    return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:8px"><path d="${path}"/></svg>Sound: ${on ? 'On' : 'Off'}`;
+}
+
+function playTap() {
+    if (!soundOn()) {
+        return;
+    }
+
+    try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+
+        if (!Ctx) {
+            return;
+        }
+
+        AUDIO = AUDIO || new Ctx();
+
+        if (AUDIO.state === 'suspended') {
+            AUDIO.resume();
+        }
+
+        const t = AUDIO.currentTime;
+        const osc = AUDIO.createOscillator();
+        const gain = AUDIO.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(420, t);
+        osc.frequency.exponentialRampToValueAtTime(1100, t + 0.07);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(0.06, t + 0.004);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+        osc.connect(gain).connect(AUDIO.destination);
+        osc.start(t);
+        osc.stop(t + 0.09);
+    } catch (e) {}
+}
+
+document.addEventListener(
+    'pointerdown',
+    (e) => {
+        const el = e.target && e.target.closest ? e.target.closest('button, [data-act], .btn, [role="button"]') : null;
+
+        if (el && !el.disabled) {
+            playTap();
+        }
+    },
+    true
+);
+
+actions.sound = function () {
+    try {
+        localStorage.setItem(SOUND_KEY, soundOn() ? 'off' : 'on');
+    } catch (e) {}
+
+    if (soundOn()) {
+        playTap();
+    }
+
+    document.querySelectorAll('.sndbtn').forEach((b) => {
+        b.innerHTML = soundLabel();
+        b.setAttribute(b.getAttribute('role') === 'menuitemcheckbox' ? 'aria-checked' : 'aria-pressed', String(soundOn()));
+    });
+};
 
 actions.tobottom = function () {
     const m = document.querySelector('.msgs');
