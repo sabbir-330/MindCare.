@@ -2,10 +2,25 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="refresh" content="0; url=Html/Home_page.html">
     <title>MindCare</title>
+    <script>
+        location.replace('Html/Home_page.html');
+    </script>
+    <style>
+        html, body { margin: 0; height: 100%; background: #eef4ff; }
+        body { display: grid; place-items: center; font-family: system-ui, sans-serif; color: #102850; }
+        .spin { width: 46px; height: 46px; border-radius: 50%; border: 4px solid #c9dcfb; border-top-color: #285aba; animation: s 0.8s linear infinite; margin: 0 auto 14px; }
+        a { color: #285aba; font-size: 14px; }
+        @keyframes s { to { transform: rotate(360deg); } }
+        @media (prefers-color-scheme: dark) { html, body { background: #0d1a33; color: #dce8ff; } .spin { border-color: #24406e; border-top-color: #9cc3ff; } a { color: #9cc3ff; } }
+    </style>
 </head>
 <body>
-    <a href="Html/Home_page.html">Open MindCare</a>
+    <div style="text-align:center">
+        <div class="spin" role="status" aria-label="Opening MindCare"></div>
+        <a href="Html/Home_page.html">Open MindCare</a>
+    </div>
 </body>
 </html>

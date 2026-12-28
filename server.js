@@ -164,8 +164,11 @@ const listen = (done) => {
             return;
         }
 
-        if (url === "/") {
-            url = "/index.html";
+        // Go straight to the Home page, with no in-between page to see
+        if (url === "/" || url === "/index.html") {
+            res.writeHead(302, { Location: "/Html/Home_page.html", "Cache-Control": "no-store" });
+            res.end();
+            return;
         }
 
         serveFile(req, res, url);
