@@ -41,9 +41,15 @@ function toast(m, bad) {
     el.className = `toast${bad ? ' bad' : ''}`;
     el.textContent = m;
     document.getElementById('toasts').appendChild(el);
-    setTimeout(() => {
-        el.remove();
-    }, 3200);
+
+    // Short messages go quickly; error messages stay a little longer to read
+    setTimeout(
+        () => {
+            el.classList.add('out');
+            setTimeout(() => el.remove(), 250);
+        },
+        bad ? 2800 : 1600
+    );
 }
 
 function go(v, p) {

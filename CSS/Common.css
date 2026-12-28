@@ -5845,3 +5845,15 @@ html.dark .pweye:hover {
 .pwrap input::-ms-clear {
     display: none;
 }
+
+#toasts .toast.out {
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+@media (min-width: 901px) {
+    #toasts .toast.out {
+        transform: translateY(8px);
+    }
+}
