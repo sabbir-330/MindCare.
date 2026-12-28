@@ -5785,3 +5785,63 @@ html.dark .gcard.done .gic svg path{stroke:#6fe0a0}
         animation: none;
     }
 }
+
+/* Password box with an eye button to show or hide it */
+.pwrap {
+    position: relative;
+}
+
+.pwrap .in {
+    width: 100%;
+    padding-right: 52px;
+}
+
+.pweye {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #5b6b82;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+}
+
+.pweye:hover {
+    background: rgba(40, 90, 186, 0.08);
+    color: #285aba;
+}
+
+.pweye:focus-visible {
+    outline: #285aba solid 2px;
+    outline-offset: 1px;
+}
+
+.pweye[aria-pressed="true"] {
+    color: #285aba;
+}
+
+html.dark .pweye {
+    color: #a9b6d1;
+    background: transparent !important;
+    box-shadow: none !important;
+    border: 0 !important;
+}
+
+html.dark .pweye[aria-pressed="true"],
+html.dark .pweye:hover {
+    color: #9cc3ff;
+}
+
+/* Hide the browser's own eye button so there is only one */
+.pwrap input::-ms-reveal,
+.pwrap input::-ms-clear {
+    display: none;
+}

@@ -257,9 +257,22 @@ const SHORT_LABELS = {
     reports: 'Reports'
 };
 
+const EYE_OPEN = 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z';
+const EYE_SHUT = 'M3 3l18 18M10.6 5.1A10.6 10.6 0 0112 5c6.4 0 10 7 10 7a17.6 17.6 0 01-3.2 4.2M6.6 6.6A17.3 17.3 0 002 12s3.6 7 10 7a10.4 10.4 0 005.4-1.6M9.9 9.9a3 3 0 004.2 4.2';
+
+function eyeSvg(shut) {
+    return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${shut ? EYE_SHUT : EYE_OPEN}"/></svg>`;
+}
+
 function field(label, name, type, extra) {
-    return `<label class="l" for="f_${name}">${label}</label>
-        <input class="in" id="f_${name}" name="${name}" type="${type || 'text'}" ${extra || ''}>`;
+    const input = `<input class="in" id="f_${name}" name="${name}" type="${type || 'text'}" ${extra || ''}>`;
+
+    // Password boxes get an eye button to show or hide what was typed
+    return type === 'password'
+        ? `<label class="l" for="f_${name}">${label}</label>
+        <div class="pwrap">${input}<button class="pweye" type="button" data-act="pweye" aria-label="Show password" aria-pressed="false" aria-controls="f_${name}">${eyeSvg(false)}</button></div>`
+        : `<label class="l" for="f_${name}">${label}</label>
+        ${input}`;
 }
 
 function cols(list) {
@@ -1407,6 +1420,28 @@ function apiForm(method, url, body, done) {
 }
 
 const actions = {};
+
+actions.pweye = function (id, v, el) {
+    const input = el && el.parentNode.querySelector('input');
+
+    if (!input) {
+        return;
+    }
+
+    const show = input.type === 'password';
+
+    input.type = show ? 'text' : 'password';
+    el.innerHTML = eyeSvg(show);
+    el.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    el.setAttribute('aria-pressed', String(show));
+    input.focus();
+
+    const end = input.value.length;
+
+    try {
+        input.setSelectionRange(end, end);
+    } catch (e) {}
+};
 
 /* ----- Soft tap sound on every button, can be turned off ----- */
 
