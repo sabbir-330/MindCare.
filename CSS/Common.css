@@ -5753,3 +5753,35 @@ html.dark .gcard.done .gic svg path{stroke:#6fe0a0}
 .chips .chip {
     margin: 0;
 }
+
+/* Phones: messages like "Logged in as ..." appear at the top, over the top bar */
+@media (max-width: 900px) {
+    #toasts {
+        top: calc(env(safe-area-inset-top, 0px) + 12px);
+        bottom: auto;
+        z-index: 1000;
+    }
+
+    #toasts .toast {
+        box-shadow: 0 12px 28px -12px rgba(16, 40, 80, 0.55);
+        animation: toastDown 0.25s ease-out;
+    }
+}
+
+@keyframes toastDown {
+    from {
+        opacity: 0;
+        transform: translateY(-12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #toasts .toast {
+        animation: none;
+    }
+}
