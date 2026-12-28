@@ -1,3 +1,5 @@
+const LIVE_CHAT = ['one', 'locked', 'open', 'hold', 'busy'];
+
 views.cchat = function () {
     const u = currentUser();
     const ids = [];
@@ -12,20 +14,64 @@ views.cchat = function () {
                 ids.push(Number(p[0]));
             }
         });
+    Object.keys(db.chatInfo || {}).forEach((k) => {
+        const i = Number(k);
 
-    const sid = state.p.sid || ids[0];
+        if (ids.indexOf(i) < 0 && LIVE_CHAT.indexOf(db.chatInfo[k].state) > -1) {
+            ids.push(i);
+        }
+    });
+
+    // Active: a confirmed booking right now. Completed: every other past chat, kept to read.
+    const isLive = (i) => LIVE_CHAT.indexOf(((db.chatInfo || {})[i] || {}).state) > -1;
+    const active = ids.filter(isLive);
+    const done = ids.filter((i) => !isLive(i));
+    let tab = state.p.tab === 'done' ? 'done' : 'active';
+
+    // Opened for one user (from Requests or a notification): show the tab that has them
+    if (state.p.sid && active.indexOf(state.p.sid) > -1) {
+        tab = 'active';
+    } else if (state.p.sid && done.indexOf(state.p.sid) > -1) {
+        tab = 'done';
+    }
+
+    const list = tab === 'done' ? done : active;
+    const sid = list.indexOf(state.p.sid) > -1 ? state.p.sid : list[0];
 
     state.role_view = 'counselor';
+    state.p.tab = tab;
+
+    const tabs = `<div class="ctabs" role="tablist">
+            <button class="ctab${tab === 'active' ? ' on' : ''}" role="tab" aria-selected="${tab === 'active'}" data-act="chattab" data-v="active">Active <span>${active.length}</span></button>
+            <button class="ctab${tab === 'done' ? ' on' : ''}" role="tab" aria-selected="${tab === 'done'}" data-act="chattab" data-v="done">Completed <span>${done.length}</span></button>
+        </div>`;
+    const people = list.length
+        ? `<div class="row" style="margin-bottom:12px">
+            ${list
+                .map((i) => {
+                    const pu = findUser(i);
+
+                    return `<button class="btn sm ${i === sid ? '' : 'sec'}" data-act="startchat" data-id="${i}">${escapeHtml(pu ? pu.username : 'deleted user')}</button>`;
+                })
+                .join('')}
+        </div>`
+        : '';
 
     if (!sid) {
-        return `<h1>Chat</h1><p class="muted">No user chats yet.</p>`;
+        state.p.sid = 0;
+
+        return `<h1>Chat</h1>${tabs}${
+            tab === 'done'
+                ? `<div class="card cempty">${icon('check', '#2E9E62')}<b>No completed chats yet</b><p class="muted">When you mark a session completed, its chat moves here so you can read it later.</p></div>`
+                : `<div class="card cempty">${icon('clock', '#285ABA')}<b>Waiting for your next session</b><p class="muted">When a user books and you confirm, their chat appears here.${done.length ? ' Past chats are in Completed.' : ''}</p></div>`
+        }`;
     }
 
     state.p.sid = sid;
 
     const su = findUser(sid);
     const info = (db.chatInfo || {})[sid] || { state: 'none' };
-    const live = ['one', 'locked', 'open', 'hold', 'busy'].indexOf(info.state) > -1;
+    const live = LIVE_CHAT.indexOf(info.state) > -1;
     const cname = u.name || 'The counselor';
     const sbtns = live
         ? `<div class="sbtns">${
@@ -37,18 +83,7 @@ views.cchat = function () {
 
     setTimeout(() => markSeen(sid, 'counselor'), 0);
 
-    return `<h1>Chat</h1>
-        <div class="row" style="margin-bottom:12px">
-            ${ids
-                .map(
-                    (
-                        i
-                    ) => `<button class="btn sm ${i === sid ? '' : 'sec'}" data-act="startchat" data-id="${i}">
-            ${escapeHtml(findUser(i).username)}
-        </button>`
-                )
-                .join('')}
-        </div>
+    return `<h1>Chat</h1>${tabs}${people}
         <div class="card">
             <div class="chead${live ? ' insess' : ''}">
                 <span class="chav">
@@ -143,5 +178,10 @@ actions.askdone = function (id) {
             { label: 'Completed', act: 'complete', id }
         ]
     };
+    render();
+};
+
+actions.chattab = function (id, v) {
+    state.p = { tab: v === 'done' ? 'done' : 'active' };
     render();
 };

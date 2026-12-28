@@ -5857,3 +5857,92 @@ html.dark .pweye:hover {
         transform: translateY(8px);
     }
 }
+
+/* Counselor chat: Active and Completed lists */
+.ctabs {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    margin: 0 0 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+}
+
+.ctab {
+    min-height: 0;
+    padding: 8px 16px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #33527f;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.ctab span {
+    display: inline-block;
+    min-width: 20px;
+    margin-left: 6px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(40, 90, 186, 0.12);
+    font-size: 12px;
+}
+
+.ctab.on {
+    background: #285aba;
+    color: #fff;
+}
+
+.ctab.on span {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+.ctab:focus-visible {
+    outline: #285aba solid 2px;
+    outline-offset: 2px;
+}
+
+.cempty {
+    text-align: center;
+    padding: 32px 20px;
+}
+
+.cempty svg {
+    width: 36px;
+    height: 36px;
+    margin-bottom: 8px;
+}
+
+.cempty b {
+    display: block;
+    font-size: 16px;
+    margin-bottom: 4px;
+}
+
+.cempty p {
+    margin: 0 auto;
+    max-width: 360px;
+}
+
+html.dark .ctabs {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.12);
+}
+
+html.dark .ctab {
+    color: #c9dbff;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+html.dark .ctab.on {
+    background: #3a6fd0 !important;
+    color: #fff;
+}
+
+html.dark .ctab span {
+    background: rgba(255, 255, 255, 0.12);
+}
